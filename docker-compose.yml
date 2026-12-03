@@ -1,0 +1,49 @@
+# Kullanım:
+#   cp .env.example .env        (ardından şifreyi değiştir)
+#   docker compose up -d        -> yalnızca PostgreSQL
+#   docker compose --profile tools up -d   -> PostgreSQL + pgAdmin
+#   docker compose down         -> durdur (veri korunur)
+#   docker compose down -v      -> durdur ve veriyi SİL
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: library-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-library_db}
+      POSTGRES_USER: ${POSTGRES_USER:-library_user}
+      # Varsayılan şifre bilinçli olarak yok: .env tanımlanmazsa compose hata verir
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD .env dosyasinda tanimlanmali}
+      TZ: Europe/Istanbul
+    ports:
+      # Yalnızca yerel makineden erişim (dış ağa açılmaz)
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - library_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-library_user} -d ${POSTGRES_DB:-library_db}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  pgadmin:
+    image: dpage/pgadmin4:8
+    container_name: library-pgadmin
+    restart: unless-stopped
+    profiles: ["tools"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_EMAIL:-admin@library.local}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASSWORD:?PGADMIN_PASSWORD .env dosyasinda tanimlanmali}
+    ports:
+      - "127.0.0.1:${PGADMIN_PORT:-5050}:80"
+    volumes:
+      - library_pgadmin:/var/lib/pgadmin
+
+volumes:
+  library_pgdata:
+  library_pgadmin:
