@@ -36,3 +36,19 @@ ilişki tablolarıdır.
 - (+) Tüm varlıklarda aynı denetim alanları, `RowMapper` kodunda istisna yok.
 - (+) Verinin ne zaman eklendiği/değiştiği izlenebilir.
 - (-) Üç tabloda küçük bir ek depolama maliyeti (ihmal edilebilir).
+
+## Güncelleme (Adım 7): kapsamın netleştirilmesi
+
+İlk karar yalnızca `publishers`, `authors` ve `categories` tablolarını ele alıyordu. `V1__init.sql`
+yazılırken görüldü ki `BookCopy`, `Loan`, `Reservation` ve `Fine` de `BaseEntity`'den türüyor ve
+şema taslağında `updated_at` (bazılarında `created_at`) yoktu. Aynı gerekçeyle (entity ile tablo
+tutarlılığı) kural şöyle genişletildi:
+
+- **`created_at` + `updated_at` taşıyan tablolar (10):** `users`, `members`, `publishers`, `authors`,
+  `categories`, `books`, `book_copies`, `loans`, `reservations`, `fines`. Hepsinde `updated_at`,
+  `set_updated_at()` tetikleyicisiyle her UPDATE'te güncellenir.
+- **Ekleme-yalnızca (append-only) tablolar:** `payments` (`paid_at`), `notifications` ve
+  `audit_logs` (`created_at`). Bu kayıtlar güncellenmez, `updated_at` taşımazlar.
+- **İlişki tabloları:** `book_authors`, `book_categories` zaman damgası taşımaz.
+
+`SchemaScriptTest` bu kuralı otomatik doğrular.
