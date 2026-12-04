@@ -695,3 +695,42 @@
     -fx-font-weight: bold;
     -fx-text-fill: -danger;
 }
+
+/* =====================================================================
+   Koyu tema: kök düğüme "dark" sınıfı eklenince değişkenler ve sabit renkler değişir.
+   ===================================================================== */
+.root.dark {
+    -app-bg: #0b1120;
+    -surface: #111827;
+    -sidebar: #020617;
+    -sidebar-hover: #0f172a;
+    -primary: #6366f1;
+    -primary-hover: #818cf8;
+    -primary-soft: #1e1b4b;
+    -text: #e5e7eb;
+    -text-muted: #94a3b8;
+    -border: #1f2937;
+    -row-hover: #172033;
+    -danger: #f87171;
+    -danger-soft: #3b1219;
+    -success: #4ade80;
+    -success-soft: #0f2e1b;
+    -warning: #fbbf24;
+    -warning-soft: #3a2a06;
+    -info: #38bdf8;
+    -info-soft: #0c2a3d;
+}
+
+.root.dark .table-view .column-header-background { -fx-background-color: #0f172a; }
+.root.dark .table-row-cell { -fx-border-color: transparent transparent #1f2937 transparent; }
+.root.dark .bar-track { -fx-background-color: #1f2937; }
+.root.dark .badge-neutral { -fx-background-color: #1f2937; }
+.root.dark .button:hover { -fx-border-color: #475569; }
+.root.dark .btn-danger:hover { -fx-background-color: #4c1d24; }
+.root.dark .scroll-bar .thumb { -fx-background-color: #334155; }
+.root.dark .text-field,
+.root.dark .password-field,
+.root.dark .text-area { -fx-text-fill: -text; }
+.root.dark .combo-box-base .list-cell,
+.root.dark .combo-box-base { -fx-text-fill: -text; }
+.root.dark .login-form { -fx-background-color: -surface; }
