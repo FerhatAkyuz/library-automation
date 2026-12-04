@@ -1,7 +1,7 @@
 package com.library.service;
 
 import com.library.domain.model.Member;
-import com.library.domain.model.MembershipType;
+import com.library.domain.enums.MembershipType;
 
 import java.util.List;
 import java.util.Optional;

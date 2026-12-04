@@ -3,7 +3,7 @@ package com.library.repository.jdbc;
 import com.library.config.ConnectionPool;
 import com.library.domain.exception.NotFoundException;
 import com.library.domain.model.Member;
-import com.library.domain.model.MembershipType;
+import com.library.domain.enums.MembershipType;
 import com.library.repository.MemberRepository;
 
 import java.sql.Connection;

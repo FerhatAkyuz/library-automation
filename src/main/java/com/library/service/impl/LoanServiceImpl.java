@@ -4,7 +4,7 @@ import com.library.domain.exception.BusinessRuleException;
 import com.library.domain.exception.NotFoundException;
 import com.library.domain.exception.ValidationException;
 import com.library.domain.model.Loan;
-import com.library.domain.model.LoanStatus;
+import com.library.domain.enums.LoanStatus;
 import com.library.domain.model.Member;
 import com.library.repository.LoanRepository;
 import com.library.repository.MemberRepository;

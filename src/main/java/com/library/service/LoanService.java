@@ -1,7 +1,7 @@
 package com.library.service;
 
 import com.library.domain.model.Loan;
-import com.library.domain.model.LoanStatus;
+import com.library.domain.enums.LoanStatus;
 
 import java.time.LocalDate;
 import java.util.List;

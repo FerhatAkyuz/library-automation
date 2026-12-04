@@ -3,7 +3,7 @@ package com.library.service.impl;
 import com.library.domain.exception.BusinessRuleException;
 import com.library.domain.exception.NotFoundException;
 import com.library.domain.model.Member;
-import com.library.domain.model.MembershipType;
+import com.library.domain.enums.MembershipType;
 import com.library.repository.MemberRepository;
 import com.library.repository.TransactionManager;
 import org.junit.jupiter.api.BeforeEach;

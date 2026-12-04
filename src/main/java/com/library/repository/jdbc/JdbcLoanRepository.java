@@ -3,7 +3,7 @@ package com.library.repository.jdbc;
 import com.library.config.ConnectionPool;
 import com.library.domain.exception.NotFoundException;
 import com.library.domain.model.Loan;
-import com.library.domain.model.LoanStatus;
+import com.library.domain.enums.LoanStatus;
 import com.library.repository.LoanRepository;
 
 import java.sql.Connection;
