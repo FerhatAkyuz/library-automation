@@ -11,6 +11,7 @@ import com.library.repository.BookCopyRepository;
 import com.library.repository.LoanRepository;
 import com.library.repository.MemberRepository;
 import com.library.repository.TransactionManager;
+import com.library.security.Authorizer;
 import com.library.service.LoanService;
 
 import java.time.Clock;
@@ -26,6 +27,9 @@ import java.util.Objects;
  * kilitlenir; aynı nüshaya gelen eşzamanlı istekler sırayla işlenir, ikincisi güncel durumu görüp
  * iş kuralı hatasıyla reddedilir.</p>
  *
+ * <p><b>Yetki:</b> Tüm işlemler personel (ADMIN/LIBRARIAN) gerektirir; işlemi yapan kişi
+ * ({@code processedBy}) çağıranın verdiği bir değer değil, oturumdaki kullanıcıdır.</p>
+ *
  * <p><b>Zaman:</b> "Bugün" bilgisi {@link Clock} üzerinden alınır; böylece testlerde sabit saat
  * verilebilir.</p>
  */
@@ -40,17 +44,20 @@ public final class LoanServiceImpl implements LoanService {
     private final BookCopyRepository bookCopyRepository;
     private final TransactionManager transactionManager;
     private final Clock clock;
+    private final Authorizer authorizer;
 
     public LoanServiceImpl(LoanRepository loanRepository,
                            MemberRepository memberRepository,
                            BookCopyRepository bookCopyRepository,
                            TransactionManager transactionManager,
-                           Clock clock) {
+                           Clock clock,
+                           Authorizer authorizer) {
         this.loanRepository = Objects.requireNonNull(loanRepository, "loanRepository");
         this.memberRepository = Objects.requireNonNull(memberRepository, "memberRepository");
         this.bookCopyRepository = Objects.requireNonNull(bookCopyRepository, "bookCopyRepository");
         this.transactionManager = Objects.requireNonNull(transactionManager, "transactionManager");
         this.clock = Objects.requireNonNull(clock, "clock");
+        this.authorizer = Objects.requireNonNull(authorizer, "authorizer");
     }
 
     /**
@@ -59,7 +66,8 @@ public final class LoanServiceImpl implements LoanService {
      * <p>{@code loanDate} boş verilirse bugünün tarihi (servis saatine göre) kullanılır.</p>
      */
     @Override
-    public Loan borrowCopy(Long memberId, Long copyId, Long processedBy, LocalDate loanDate, LocalDate dueDate) {
+    public Loan borrowCopy(Long memberId, Long copyId, LocalDate loanDate, LocalDate dueDate) {
+        Long processedBy = authorizer.requireStaff().id();
         LocalDate effectiveLoanDate = loanDate != null ? loanDate : today();
         Loan draft = new Loan(memberId, copyId, processedBy, effectiveLoanDate, dueDate);
 
@@ -87,6 +95,7 @@ public final class LoanServiceImpl implements LoanService {
      */
     @Override
     public Loan returnLoan(Long loanId, LocalDate returnDate) {
+        authorizer.requireStaff();
         Objects.requireNonNull(loanId, "loanId");
         LocalDate effectiveReturnDate = returnDate != null ? returnDate : today();
 
@@ -103,6 +112,7 @@ public final class LoanServiceImpl implements LoanService {
 
     @Override
     public Loan renewLoan(Long loanId, LocalDate newDueDate) {
+        authorizer.requireStaff();
         Objects.requireNonNull(loanId, "loanId");
         Objects.requireNonNull(newDueDate, "newDueDate");
 
@@ -128,6 +138,7 @@ public final class LoanServiceImpl implements LoanService {
 
     @Override
     public Loan getById(Long loanId) {
+        authorizer.requireStaff();
         Objects.requireNonNull(loanId, "loanId");
         return loanRepository.findById(loanId)
                 .orElseThrow(() -> new NotFoundException(LOAN_LABEL, loanId));
@@ -135,18 +146,21 @@ public final class LoanServiceImpl implements LoanService {
 
     @Override
     public List<Loan> listByMemberId(Long memberId) {
+        authorizer.requireStaff();
         Objects.requireNonNull(memberId, "memberId");
         return loanRepository.findByMemberId(memberId);
     }
 
     @Override
     public List<Loan> listByStatus(LoanStatus status) {
+        authorizer.requireStaff();
         Objects.requireNonNull(status, "status");
         return loanRepository.findByStatus(status);
     }
 
     @Override
     public List<Loan> listOverdue(LocalDate asOfDate) {
+        authorizer.requireStaff();
         Objects.requireNonNull(asOfDate, "asOfDate");
         return loanRepository.findOverdue(asOfDate);
     }

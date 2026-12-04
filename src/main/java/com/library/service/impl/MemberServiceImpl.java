@@ -6,6 +6,7 @@ import com.library.domain.model.Member;
 import com.library.domain.enums.MembershipType;
 import com.library.repository.MemberRepository;
 import com.library.repository.TransactionManager;
+import com.library.security.Authorizer;
 import com.library.service.MemberService;
 
 import java.util.List;
@@ -18,15 +19,20 @@ public final class MemberServiceImpl implements MemberService {
 
     private final MemberRepository memberRepository;
     private final TransactionManager transactionManager;
+    private final Authorizer authorizer;
 
-    public MemberServiceImpl(MemberRepository memberRepository, TransactionManager transactionManager) {
+    public MemberServiceImpl(MemberRepository memberRepository,
+                             TransactionManager transactionManager,
+                             Authorizer authorizer) {
         this.memberRepository = Objects.requireNonNull(memberRepository, "memberRepository");
         this.transactionManager = Objects.requireNonNull(transactionManager, "transactionManager");
+        this.authorizer = Objects.requireNonNull(authorizer, "authorizer");
     }
 
     @Override
     public Member registerMember(String memberNo, String fullName, String email, String phone,
                                  MembershipType membershipType) {
+        authorizer.requireStaff();
         Member member = new Member();
         member.setMemberNo(memberNo);
         member.setFullName(fullName);
@@ -47,6 +53,7 @@ public final class MemberServiceImpl implements MemberService {
 
     @Override
     public Member updateMember(Member member) {
+        authorizer.requireStaff();
         Objects.requireNonNull(member, "member");
         if (member.isNew()) {
             throw new BusinessRuleException("Güncellenecek üyenin geçerli bir kimliği olmalıdır.");
@@ -72,6 +79,7 @@ public final class MemberServiceImpl implements MemberService {
 
     @Override
     public Member getById(Long id) {
+        authorizer.requireStaff();
         Objects.requireNonNull(id, "id");
         return memberRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException(ENTITY_LABEL, id));
@@ -79,23 +87,27 @@ public final class MemberServiceImpl implements MemberService {
 
     @Override
     public Optional<Member> findByMemberNo(String memberNo) {
+        authorizer.requireStaff();
         Objects.requireNonNull(memberNo, "memberNo");
         return memberRepository.findByMemberNo(memberNo);
     }
 
     @Override
     public List<Member> searchByName(String fragment) {
+        authorizer.requireStaff();
         Objects.requireNonNull(fragment, "fragment");
         return memberRepository.searchByName(fragment);
     }
 
     @Override
     public List<Member> listAll() {
+        authorizer.requireStaff();
         return memberRepository.findAll();
     }
 
     @Override
     public Member setActive(Long memberId, boolean active) {
+        authorizer.requireStaff();
         Objects.requireNonNull(memberId, "memberId");
         return transactionManager.inTransaction(() -> {
             Member member = memberRepository.findById(memberId)
