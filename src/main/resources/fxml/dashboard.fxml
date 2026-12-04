@@ -1,11 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.image.ImageView?>
 <?import javafx.scene.layout.ColumnConstraints?>
 <?import javafx.scene.layout.GridPane?>
 <?import javafx.scene.layout.HBox?>
-<?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
@@ -13,81 +15,90 @@
 <ScrollPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="com.library.ui.DashboardController" fitToWidth="true" hbarPolicy="NEVER"
             styleClass="content-scroll">
-<VBox spacing="20">
-    <padding>
-        <Insets top="28" right="28" bottom="28" left="28"/>
-    </padding>
+<VBox spacing="0">
+    <StackPane fx:id="hero" styleClass="hero-banner" minHeight="560" prefHeight="560" maxHeight="560">
+        <ImageView fx:id="heroImage"/>
+        <Region styleClass="hero-overlay"/>
+        <VBox alignment="CENTER" spacing="16" maxWidth="820" translateY="24">
+            <Label fx:id="greetingLabel" styleClass="hero-kicker"/>
+            <Label text="Kitaplarla Dolu Bir Dünya" styleClass="hero-headline" wrapText="true"
+                   textAlignment="CENTER"/>
+            <Label fx:id="subtitleLabel" styleClass="hero-sub" wrapText="true" textAlignment="CENTER"/>
+            <Button fx:id="exploreButton" text="Kataloğu Keşfet" styleClass="pill-button" onAction="#onExplore"/>
+        </VBox>
+    </StackPane>
 
-    <HBox styleClass="hero" alignment="CENTER_LEFT" minHeight="150" prefHeight="150" maxHeight="150">
-        <VBox spacing="6" HBox.hgrow="ALWAYS" alignment="CENTER_LEFT">
-            <Label fx:id="greetingLabel" styleClass="hero-title"/>
-            <Label fx:id="subtitleLabel" styleClass="hero-subtitle"/>
-        </VBox>
-        <StackPane fx:id="heroArt" prefWidth="230" minWidth="230" maxWidth="230" prefHeight="150" maxHeight="150"/>
-    </HBox>
+    <VBox spacing="20">
+        <padding>
+            <Insets top="0" right="28" bottom="28" left="28"/>
+        </padding>
+        <VBox.margin>
+            <Insets top="-64"/>
+        </VBox.margin>
 
-    <Label fx:id="errorLabel" styleClass="error" wrapText="true"/>
+        <Label fx:id="errorLabel" styleClass="error" wrapText="true"/>
 
-    <GridPane fx:id="statsGrid" hgap="18" vgap="18">
-        <columnConstraints>
-            <ColumnConstraints percentWidth="33.3"/>
-            <ColumnConstraints percentWidth="33.3"/>
-            <ColumnConstraints percentWidth="33.3"/>
-        </columnConstraints>
+        <GridPane fx:id="statsGrid" hgap="18" vgap="18">
+            <columnConstraints>
+                <ColumnConstraints percentWidth="33.3"/>
+                <ColumnConstraints percentWidth="33.3"/>
+                <ColumnConstraints percentWidth="33.3"/>
+            </columnConstraints>
 
-        <VBox styleClass="stat-card" GridPane.columnIndex="0" GridPane.rowIndex="0">
-            <HBox spacing="8" alignment="CENTER_LEFT">
-                <Region styleClass="dot,dot-indigo"/>
-                <Label text="Kitap (başlık)" styleClass="stat-caption"/>
-            </HBox>
-            <Label fx:id="booksValue" text="–" styleClass="stat-value"/>
-        </VBox>
-        <VBox styleClass="stat-card" GridPane.columnIndex="1" GridPane.rowIndex="0">
-            <HBox spacing="8" alignment="CENTER_LEFT">
-                <Region styleClass="dot,dot-violet"/>
-                <Label text="Toplam nüsha" styleClass="stat-caption"/>
-            </HBox>
-            <Label fx:id="copiesValue" text="–" styleClass="stat-value"/>
-        </VBox>
-        <VBox styleClass="stat-card" GridPane.columnIndex="2" GridPane.rowIndex="0">
-            <HBox spacing="8" alignment="CENTER_LEFT">
-                <Region styleClass="dot,dot-green"/>
-                <Label text="Rafta (müsait)" styleClass="stat-caption"/>
-            </HBox>
-            <Label fx:id="availableValue" text="–" styleClass="stat-value"/>
-        </VBox>
-        <VBox styleClass="stat-card" GridPane.columnIndex="0" GridPane.rowIndex="1">
-            <HBox spacing="8" alignment="CENTER_LEFT">
-                <Region styleClass="dot,dot-sky"/>
-                <Label text="Kayıtlı üye" styleClass="stat-caption"/>
-            </HBox>
-            <Label fx:id="membersValue" text="–" styleClass="stat-value"/>
-        </VBox>
-        <VBox styleClass="stat-card" GridPane.columnIndex="1" GridPane.rowIndex="1">
-            <HBox spacing="8" alignment="CENTER_LEFT">
-                <Region styleClass="dot,dot-amber"/>
-                <Label text="Aktif ödünç" styleClass="stat-caption"/>
-            </HBox>
-            <Label fx:id="activeValue" text="–" styleClass="stat-value"/>
-        </VBox>
-        <VBox styleClass="stat-card" GridPane.columnIndex="2" GridPane.rowIndex="1">
-            <HBox spacing="8" alignment="CENTER_LEFT">
-                <Region styleClass="dot,dot-red"/>
-                <Label text="Geciken iade" styleClass="stat-caption"/>
-            </HBox>
-            <Label fx:id="overdueValue" text="–" styleClass="stat-value"/>
-        </VBox>
-    </GridPane>
+            <VBox styleClass="stat-card" GridPane.columnIndex="0" GridPane.rowIndex="0">
+                <HBox spacing="8" alignment="CENTER_LEFT">
+                    <Region styleClass="dot,dot-indigo"/>
+                    <Label text="Kitap (başlık)" styleClass="stat-caption"/>
+                </HBox>
+                <Label fx:id="booksValue" text="–" styleClass="stat-value"/>
+            </VBox>
+            <VBox styleClass="stat-card" GridPane.columnIndex="1" GridPane.rowIndex="0">
+                <HBox spacing="8" alignment="CENTER_LEFT">
+                    <Region styleClass="dot,dot-violet"/>
+                    <Label text="Toplam nüsha" styleClass="stat-caption"/>
+                </HBox>
+                <Label fx:id="copiesValue" text="–" styleClass="stat-value"/>
+            </VBox>
+            <VBox styleClass="stat-card" GridPane.columnIndex="2" GridPane.rowIndex="0">
+                <HBox spacing="8" alignment="CENTER_LEFT">
+                    <Region styleClass="dot,dot-green"/>
+                    <Label text="Rafta (müsait)" styleClass="stat-caption"/>
+                </HBox>
+                <Label fx:id="availableValue" text="–" styleClass="stat-value"/>
+            </VBox>
+            <VBox styleClass="stat-card" GridPane.columnIndex="0" GridPane.rowIndex="1">
+                <HBox spacing="8" alignment="CENTER_LEFT">
+                    <Region styleClass="dot,dot-sky"/>
+                    <Label text="Kayıtlı üye" styleClass="stat-caption"/>
+                </HBox>
+                <Label fx:id="membersValue" text="–" styleClass="stat-value"/>
+            </VBox>
+            <VBox styleClass="stat-card" GridPane.columnIndex="1" GridPane.rowIndex="1">
+                <HBox spacing="8" alignment="CENTER_LEFT">
+                    <Region styleClass="dot,dot-amber"/>
+                    <Label text="Aktif ödünç" styleClass="stat-caption"/>
+                </HBox>
+                <Label fx:id="activeValue" text="–" styleClass="stat-value"/>
+            </VBox>
+            <VBox styleClass="stat-card" GridPane.columnIndex="2" GridPane.rowIndex="1">
+                <HBox spacing="8" alignment="CENTER_LEFT">
+                    <Region styleClass="dot,dot-red"/>
+                    <Label text="Geciken iade" styleClass="stat-caption"/>
+                </HBox>
+                <Label fx:id="overdueValue" text="–" styleClass="stat-value"/>
+            </VBox>
+        </GridPane>
 
-    <HBox spacing="18">
-        <VBox styleClass="panel" spacing="12" HBox.hgrow="ALWAYS" maxWidth="Infinity">
-            <Label text="Kategorilere göre kitaplar" styleClass="section-title"/>
-            <VBox fx:id="categoryBars" spacing="10"/>
-        </VBox>
-        <VBox fx:id="overduePanel" styleClass="panel" spacing="12" HBox.hgrow="ALWAYS" maxWidth="Infinity">
-            <Label text="Geciken iadeler" styleClass="section-title"/>
-            <VBox fx:id="overdueList" spacing="8"/>
-        </VBox>
-    </HBox>
+        <HBox spacing="18">
+            <VBox styleClass="panel" spacing="12" HBox.hgrow="ALWAYS" maxWidth="Infinity">
+                <Label text="Kategorilere göre kitaplar" styleClass="section-title"/>
+                <VBox fx:id="categoryBars" spacing="10"/>
+            </VBox>
+            <VBox fx:id="overduePanel" styleClass="panel" spacing="12" HBox.hgrow="ALWAYS" maxWidth="Infinity">
+                <Label text="Geciken iadeler" styleClass="section-title"/>
+                <VBox fx:id="overdueList" spacing="8"/>
+            </VBox>
+        </HBox>
+    </VBox>
 </VBox>
 </ScrollPane>

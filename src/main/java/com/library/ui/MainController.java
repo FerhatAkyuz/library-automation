@@ -9,7 +9,6 @@ import javafx.scene.control.CheckMenuItem;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyCodeCombination;
 import javafx.scene.input.KeyCombination;
-import javafx.scene.control.Label;
 import javafx.scene.control.MenuButton;
 import javafx.scene.control.Toggle;
 import javafx.scene.control.ToggleButton;
@@ -29,6 +28,8 @@ public final class MainController {
     private final Navigator navigator;
     private static final javafx.util.Duration IDLE_TIMEOUT = javafx.util.Duration.minutes(15);
 
+    private static final double NAV_OFFSET = 100;
+
     private Runnable currentView = () -> { };
     private IdleMonitor idleMonitor;
 
@@ -44,10 +45,6 @@ public final class MainController {
     private ToggleButton membersNav;
     @FXML
     private ToggleButton usersNav;
-    @FXML
-    private Label staffCaption;
-    @FXML
-    private Label pageTitle;
     @FXML
     private MenuButton userMenu;
     @FXML
@@ -70,7 +67,6 @@ public final class MainController {
         boolean admin = user.role() == Role.ADMIN;
         setVisible(loansNav, staff);
         setVisible(membersNav, staff);
-        setVisible(staffCaption, staff);
         setVisible(usersNav, admin);
 
         // Seçili düğmenin tekrar tıklanıp seçimin kalkmasını engeller.
@@ -78,6 +74,10 @@ public final class MainController {
             if (current == null && previous != null) {
                 previous.setSelected(true);
             }
+        });
+        navigator.setCatalogOpener(() -> {
+            catalogNav.setSelected(true);
+            onShowCatalog();
         });
         dashboardNav.setSelected(true);
         show("Ana Sayfa", "/fxml/dashboard.fxml");
@@ -183,8 +183,10 @@ public final class MainController {
 
     private void show(String title, String fxmlPath) {
         currentView = () -> show(title, fxmlPath);
-        pageTitle.setText(title);
         Node view = navigator.loadView(fxmlPath);
+        // Ana sayfa menü çubuğunun altına kadar uzanır; diğer ekranlar çubuğun altından başlar.
+        boolean fullBleed = "/fxml/dashboard.fxml".equals(fxmlPath);
+        contentHost.setPadding(fullBleed ? javafx.geometry.Insets.EMPTY : new javafx.geometry.Insets(NAV_OFFSET, 0, 0, 0));
         contentHost.getChildren().setAll(view);
         UiEffects.fadeIn(view, 220);
     }
