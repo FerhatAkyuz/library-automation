@@ -98,6 +98,7 @@ public final class LoansController {
         returnDateColumn.setCellValueFactory(cell -> new ReadOnlyStringWrapper(cell.getValue().returnDate()));
         renewColumn.setCellValueFactory(cell -> new ReadOnlyStringWrapper(String.valueOf(cell.getValue().renewCount())));
         statusColumn.setCellValueFactory(cell -> new ReadOnlyStringWrapper(cell.getValue().statusText()));
+        statusColumn.setCellFactory(column -> new BadgeCell<>());
 
         dueDatePicker.setValue(LocalDate.now().plusDays(DEFAULT_LOAN_DAYS));
         filterBox.getItems().addAll(LoanFilter.values());

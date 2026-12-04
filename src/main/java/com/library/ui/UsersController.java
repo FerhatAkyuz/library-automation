@@ -9,7 +9,6 @@ import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.ChoiceDialog;
 import javafx.scene.control.Label;
-import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 
@@ -57,19 +56,7 @@ public final class UsersController {
         fullNameColumn.setCellValueFactory(cell -> new ReadOnlyStringWrapper(cell.getValue().fullName()));
         roleColumn.setCellValueFactory(cell -> new ReadOnlyStringWrapper(cell.getValue().roleText()));
         statusColumn.setCellValueFactory(cell -> new ReadOnlyStringWrapper(cell.getValue().statusText()));
-        statusColumn.setCellFactory(column -> new TableCell<>() {
-            @Override
-            protected void updateItem(String item, boolean empty) {
-                super.updateItem(item, empty);
-                getStyleClass().removeAll("badge", "badge-success", "badge-neutral");
-                if (empty || item == null) {
-                    setText(null);
-                    return;
-                }
-                setText(item);
-                getStyleClass().addAll("badge", "Aktif".equals(item) ? "badge-success" : "badge-neutral");
-            }
-        });
+        statusColumn.setCellFactory(column -> new BadgeCell<>());
 
         var selected = table.getSelectionModel().selectedItemProperty();
         roleButton.disableProperty().bind(selected.isNull());
