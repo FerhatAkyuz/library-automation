@@ -898,3 +898,98 @@
 .pill-button:hover {
     -fx-background-color: white;
 }
+
+/* ---------- Katalog: kart görünümü, segment düğmeleri, ayrıntı penceresi ---------- */
+.book-card {
+    -fx-background-color: -surface;
+    -fx-background-radius: 14;
+    -fx-border-color: -border;
+    -fx-border-radius: 14;
+    -fx-padding: 0 0 12 0;
+    -fx-cursor: hand;
+    -fx-effect: dropshadow(gaussian, rgba(15, 23, 42, 0.07), 12, 0, 0, 3);
+}
+
+.book-card:hover {
+    -fx-border-color: #c7d2fe;
+    -fx-effect: dropshadow(gaussian, rgba(79, 70, 229, 0.25), 18, 0, 0, 6);
+}
+
+.book-card-selected {
+    -fx-border-color: -primary;
+    -fx-border-width: 2;
+}
+
+.card-cover {
+    -fx-background-radius: 14 14 0 0;
+    -fx-padding: 14;
+}
+
+.card-cover-title {
+    -fx-font-family: "Georgia", "Times New Roman", serif;
+    -fx-font-size: 17px;
+    -fx-font-weight: bold;
+    -fx-text-fill: white;
+    -fx-text-alignment: center;
+    -fx-alignment: center;
+}
+
+.card-author {
+    -fx-font-size: 12px;
+    -fx-text-fill: -text-muted;
+    -fx-padding: 0 12 0 12;
+}
+
+.book-card .badge {
+    -fx-translate-x: 12;
+}
+
+.segmented {
+    -fx-background-color: -surface;
+    -fx-background-radius: 10;
+    -fx-border-color: -border;
+    -fx-border-radius: 10;
+    -fx-padding: 3;
+    -fx-spacing: 2;
+}
+
+.segment {
+    -fx-background-color: transparent;
+    -fx-background-radius: 8;
+    -fx-border-color: transparent;
+    -fx-text-fill: -text-muted;
+    -fx-padding: 6 16 6 16;
+    -fx-cursor: hand;
+}
+
+.segment:selected {
+    -fx-background-color: -primary;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+}
+
+.detail-title {
+    -fx-font-family: "Georgia", "Times New Roman", serif;
+    -fx-font-size: 26px;
+    -fx-font-weight: bold;
+}
+
+.check-box {
+    -fx-text-fill: -text;
+}
+
+.check-box:selected .mark {
+    -fx-background-color: white;
+}
+
+.check-box:selected .box {
+    -fx-background-color: -primary;
+    -fx-border-color: -primary;
+}
+
+.check-box .box {
+    -fx-background-radius: 5;
+    -fx-border-radius: 5;
+    -fx-border-color: #cbd5e1;
+    -fx-background-color: -surface;
+}

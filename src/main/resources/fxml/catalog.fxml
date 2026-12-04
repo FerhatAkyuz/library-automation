@@ -11,6 +11,12 @@
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Priority?>
 <?import javafx.scene.layout.Region?>
+<?import javafx.scene.control.CheckBox?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.ToggleButton?>
+<?import javafx.scene.control.ToggleGroup?>
+<?import javafx.scene.layout.FlowPane?>
+<?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
 
 <VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
@@ -19,38 +25,61 @@
         <Insets top="24" right="28" bottom="24" left="28"/>
     </padding>
 
-    <HBox alignment="CENTER_LEFT" spacing="8">
+    <fx:define>
+        <ToggleGroup fx:id="viewGroup"/>
+    </fx:define>
+
+    <HBox alignment="CENTER_LEFT" spacing="10">
         <TextField fx:id="searchField" promptText="Başlık, yazar veya ISBN ara..." prefWidth="320"
                    onAction="#onSearch"/>
         <ComboBox fx:id="categoryBox" prefWidth="220"/>
-        <Button text="Ara" onAction="#onSearch"/>
+        <CheckBox fx:id="onlyAvailableBox" text="Sadece müsait"/>
         <Button text="Temizle" onAction="#onClearSearch"/>
         <ProgressIndicator fx:id="progress" prefWidth="20" prefHeight="20"/>
         <Region HBox.hgrow="ALWAYS"/>
+        <HBox styleClass="segmented" alignment="CENTER">
+            <ToggleButton fx:id="tableToggle" text="Tablo" toggleGroup="$viewGroup" selected="true"
+                          styleClass="segment"/>
+            <ToggleButton fx:id="cardToggle" text="Kartlar" toggleGroup="$viewGroup" styleClass="segment"/>
+        </HBox>
         <Button text="CSV" onAction="#onExport"/>
+    </HBox>
+
+    <HBox alignment="CENTER_LEFT" spacing="10">
+        <Button fx:id="detailButton" text="Ayrıntılar" onAction="#onDetail"/>
+        <Region HBox.hgrow="ALWAYS"/>
         <Button fx:id="newButton" text="+ Yeni Kitap" styleClass="btn-primary" onAction="#onNew"/>
         <Button fx:id="editButton" text="Düzenle" onAction="#onEdit"/>
         <Button fx:id="addCopyButton" text="Nüsha Ekle" onAction="#onAddCopy"/>
         <Button fx:id="deleteButton" text="Sil" styleClass="btn-danger" onAction="#onDelete"/>
     </HBox>
 
-    <TableView fx:id="table" VBox.vgrow="ALWAYS">
-        <placeholder>
-            <Label text="Gösterilecek kayıt yok." styleClass="muted"/>
-        </placeholder>
-        <columns>
-            <TableColumn fx:id="isbnColumn" text="ISBN" prefWidth="130"/>
-            <TableColumn fx:id="titleColumn" text="Başlık" prefWidth="260"/>
-            <TableColumn fx:id="authorsColumn" text="Yazarlar" prefWidth="190"/>
-            <TableColumn fx:id="categoriesColumn" text="Kategoriler" prefWidth="150"/>
-            <TableColumn fx:id="publisherColumn" text="Yayınevi" prefWidth="140"/>
-            <TableColumn fx:id="yearColumn" text="Yıl" prefWidth="60"/>
-            <TableColumn fx:id="copiesColumn" text="Müsait / Toplam" prefWidth="120"/>
-        </columns>
-        <columnResizePolicy>
-            <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
-        </columnResizePolicy>
-    </TableView>
+    <StackPane VBox.vgrow="ALWAYS">
+        <TableView fx:id="table">
+            <placeholder>
+                <Label text="Gösterilecek kayıt yok." styleClass="muted"/>
+            </placeholder>
+            <columns>
+                <TableColumn fx:id="isbnColumn" text="ISBN" prefWidth="130"/>
+                <TableColumn fx:id="titleColumn" text="Başlık" prefWidth="260"/>
+                <TableColumn fx:id="authorsColumn" text="Yazarlar" prefWidth="190"/>
+                <TableColumn fx:id="categoriesColumn" text="Kategoriler" prefWidth="150"/>
+                <TableColumn fx:id="publisherColumn" text="Yayınevi" prefWidth="140"/>
+                <TableColumn fx:id="yearColumn" text="Yıl" prefWidth="60"/>
+                <TableColumn fx:id="copiesColumn" text="Müsait / Toplam" prefWidth="120"/>
+            </columns>
+            <columnResizePolicy>
+                <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+            </columnResizePolicy>
+        </TableView>
+        <ScrollPane fx:id="cardScroll" fitToWidth="true" hbarPolicy="NEVER" styleClass="content-scroll"
+                    visible="false" managed="false">
+            <VBox spacing="16" alignment="TOP_CENTER">
+                <FlowPane fx:id="cardFlow" hgap="16" vgap="16"/>
+                <Button fx:id="moreButton" text="Daha fazla göster" onAction="#onMore"/>
+            </VBox>
+        </ScrollPane>
+    </StackPane>
 
     <Label fx:id="statusLabel" styleClass="muted"/>
 </VBox>
