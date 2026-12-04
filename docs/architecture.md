@@ -36,11 +36,26 @@ Bağımlılık yönü içeriye doğrudur: `domain` hiçbir katmana bağlı deği
 
 Aynı nüshaya gelen ikinci istek kilitte bekler, commit sonrası güncel durumu görüp `BusinessRuleException` ile reddedilir. Veritabanı katmanında `uq_active_loan_per_copy` kısmi benzersiz indeksi ikinci güvence sağlar. `returnLoan` aynı kilidi kullanır. Tarih varsayılanları `java.time.Clock` üzerinden alınır.
 
+## Kimlik doğrulama ve yetkilendirme (Faz 2)
+
+```
+AuthService ──► UserRepository, PasswordHasher (BCrypt) ──► SessionContext
+Servisler  ──► Authorizer ──► SessionContext (oturumdaki AuthenticatedUser)
+```
+
+- `PasswordHasher` arayüzü algoritmayı gizler; `BCryptPasswordHasher` maliyet 12 kullanır (testlerde 4). `PasswordPolicy` yeni şifreleri denetler (en az 8 karakter, harf ve rakam, en çok 72 bayt).
+- `AuthServiceImpl`: yanlış kullanıcı adı ve yanlış şifre aynı mesajı verir; kullanıcı bulunamasa da sahte hash karşılaştırılır (zamanlama farkı sızdırmaz); pasif hesap bilgisi yalnızca şifre doğruysa söylenir.
+- `Authorizer`: oturum yoksa `AuthenticationException`, rol yetersizse `AuthorizationException`. Kurallar servislerde uygulanır, arayüz yalnızca kolaylık sağlar.
+- Roller: ADMIN (kullanıcı yönetimi dahil her şey), LIBRARIAN (üye, ödünç, iade), MEMBER (şimdilik servis işlemi yok).
+- `UserServiceImpl`: son aktif yöneticiyi koruma ve kendini pasifleştirmeyi engelleme kuralları.
+- `InitialAdminInitializer`: kullanıcı tablosu boşken `LIBRARY_ADMIN_PASSWORD` ile `admin` hesabını oluşturur; oturum gerektirmez, yalnızca açılışta çağrılır.
+
 ## Test stratejisi
 
 Birim testleri Mockito ile (`*Test`, Surefire); entegrasyon testleri Testcontainers ile gerçek PostgreSQL üzerinde (`*IT`, Failsafe), eşzamanlı ödünç senaryosu dahil.
 
-## Bilinen sınırlar (Faz 2'de ele alınacak)
+## Bilinen sınırlar
 
-- `loans.processed_by` kullanıcıya bağlıdır; `User` varlığı ve doğrulaması Faz 2'de eklenecek.
-- Yetkilendirme henüz yok; servis katmanında rol kontrolü planlı.
+- İki yöneticinin aynı anda birbirini pasifleştirmesi gibi nadir yarış durumları kilitlenmez.
+- MEMBER rolü için "kendi kayıtlarım" okuma yolu yok; üye portalıyla gelecek.
+- Oturum tek kullanıcılıdır (masaüstü uygulaması varsayımı).
