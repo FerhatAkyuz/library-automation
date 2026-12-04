@@ -734,3 +734,57 @@
 .root.dark .combo-box-base .list-cell,
 .root.dark .combo-box-base { -fx-text-fill: -text; }
 .root.dark .login-form { -fx-background-color: -surface; }
+
+/* ---------- Giriş ekranı: çizim paneli ve marka ---------- */
+.login-art {
+    -fx-background-color: linear-gradient(to bottom right, #3730a3, #4f46e5 55%, #7c3aed);
+}
+
+.art-title {
+    -fx-font-size: 24px;
+    -fx-font-weight: bold;
+    -fx-text-fill: white;
+}
+
+.art-text {
+    -fx-font-size: 14px;
+    -fx-text-fill: rgba(255, 255, 255, 0.8);
+}
+
+.brand-name {
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+}
+
+.brand-tagline {
+    -fx-font-size: 12px;
+    -fx-text-fill: -text-muted;
+}
+
+/* ---------- Ana sayfa karşılama bandı ---------- */
+.hero {
+    -fx-background-color: linear-gradient(to right, #4338ca, #6366f1 60%, #8b5cf6);
+    -fx-background-radius: 18;
+    -fx-padding: 0 0 0 32;
+    -fx-effect: dropshadow(gaussian, rgba(79, 70, 229, 0.35), 22, 0, 0, 8);
+}
+
+.hero-title {
+    -fx-font-size: 26px;
+    -fx-font-weight: bold;
+    -fx-text-fill: white;
+}
+
+.hero-subtitle {
+    -fx-font-size: 14px;
+    -fx-text-fill: rgba(255, 255, 255, 0.85);
+}
+
+.stat-card:hover {
+    -fx-effect: dropshadow(gaussian, rgba(79, 70, 229, 0.22), 20, 0, 0, 6);
+    -fx-border-color: #c7d2fe;
+}
+
+.root.dark .stat-card:hover {
+    -fx-border-color: #3730a3;
+}

@@ -8,6 +8,8 @@ import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ProgressIndicator;
 import javafx.scene.control.TextField;
+import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
 
 import java.util.Objects;
 
@@ -30,6 +32,10 @@ public final class LoginController {
     private Label errorLabel;
     @FXML
     private ProgressIndicator progress;
+    @FXML
+    private StackPane artPane;
+    @FXML
+    private VBox formPane;
 
     public LoginController(AppContext context, Navigator navigator) {
         this.context = Objects.requireNonNull(context, "context");
@@ -41,6 +47,9 @@ public final class LoginController {
         showError(null);
         progress.setVisible(false);
         passwordField.setOnAction(event -> onLogin());
+        artPane.getChildren().add(0, LoginIllustration.create());
+        UiEffects.fadeIn(formPane, 450);
+        UiEffects.fadeIn(artPane, 700);
     }
 
     @FXML

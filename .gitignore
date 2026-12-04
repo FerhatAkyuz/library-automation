@@ -6,3 +6,4 @@ target/
 
 # Python önbelleği
 __pycache__/
+tools/preview.svg

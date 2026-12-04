@@ -7,22 +7,29 @@
 <?import javafx.scene.control.ProgressIndicator?>
 <?import javafx.scene.control.TextField?>
 <?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Priority?>
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
 
 <HBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="com.library.ui.LoginController">
-    <VBox styleClass="login-brand" spacing="16" alignment="CENTER_LEFT" prefWidth="400" minWidth="400">
-        <StackPane styleClass="logo">
-            <Label text="K" styleClass="logo-text"/>
-        </StackPane>
-        <Label text="Kütüphane&#10;Otomasyonu" styleClass="login-brand-title" wrapText="true"/>
-        <Label text="Kitap, üye ve ödünç işlemlerini tek yerden, hızlı ve güvenli biçimde yönetin."
-               styleClass="login-brand-text" wrapText="true"/>
-    </VBox>
 
-    <VBox styleClass="login-form" spacing="8" alignment="CENTER_LEFT" HBox.hgrow="ALWAYS">
-        <Label text="Tekrar hoş geldiniz" styleClass="login-heading"/>
+    <VBox fx:id="formPane" styleClass="login-form" spacing="8" alignment="CENTER_LEFT" HBox.hgrow="ALWAYS">
+        <HBox spacing="12" alignment="CENTER_LEFT">
+            <StackPane styleClass="logo-small">
+                <Label text="K"/>
+            </StackPane>
+            <VBox spacing="1">
+                <Label text="Kütüphane Otomasyonu" styleClass="brand-name"/>
+                <Label text="Okumanın kolay yolu" styleClass="brand-tagline"/>
+            </VBox>
+        </HBox>
+
+        <Label text="Tekrar hoş geldiniz" styleClass="login-heading">
+            <padding>
+                <Insets top="28"/>
+            </padding>
+        </Label>
         <Label text="Devam etmek için hesabınızla giriş yapın." styleClass="muted">
             <padding>
                 <Insets bottom="16"/>
@@ -51,4 +58,14 @@
             <ProgressIndicator fx:id="progress" prefWidth="24" prefHeight="24"/>
         </HBox>
     </VBox>
+
+    <StackPane fx:id="artPane" styleClass="login-art" prefWidth="500" minWidth="500" maxWidth="500">
+        <VBox alignment="TOP_LEFT" pickOnBounds="false" StackPane.alignment="TOP_LEFT" spacing="6">
+            <padding>
+                <Insets top="34" left="36" right="36"/>
+            </padding>
+            <Label text="Kitaplarla dolu bir gün" styleClass="art-title"/>
+            <Label text="Katalog, üye ve ödünç işlemleri tek yerde." styleClass="art-text"/>
+        </VBox>
+    </StackPane>
 </HBox>
