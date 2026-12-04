@@ -1,39 +1,76 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <?import javafx.geometry.Insets?>
-<?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
-<?import javafx.scene.control.Tab?>
-<?import javafx.scene.control.TabPane?>
+<?import javafx.scene.control.MenuButton?>
+<?import javafx.scene.control.MenuItem?>
+<?import javafx.scene.control.ToggleButton?>
+<?import javafx.scene.control.ToggleGroup?>
 <?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Priority?>
 <?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
 
 <BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="com.library.ui.MainController">
+    <fx:define>
+        <ToggleGroup fx:id="navGroup"/>
+    </fx:define>
+
+    <left>
+        <VBox styleClass="sidebar" prefWidth="236" minWidth="236" spacing="4">
+            <HBox spacing="12" alignment="CENTER_LEFT">
+                <padding>
+                    <Insets left="6" bottom="8"/>
+                </padding>
+                <StackPane styleClass="logo-small">
+                    <Label text="K"/>
+                </StackPane>
+                <VBox spacing="1">
+                    <Label text="Kütüphane" styleClass="brand-title"/>
+                    <Label text="Otomasyonu" styleClass="brand-subtitle"/>
+                </VBox>
+            </HBox>
+
+            <Label text="GENEL" styleClass="nav-caption"/>
+            <ToggleButton fx:id="dashboardNav" text="Ana Sayfa" toggleGroup="$navGroup"
+                          maxWidth="Infinity" styleClass="nav-button" onAction="#onShowDashboard"/>
+            <ToggleButton fx:id="catalogNav" text="Katalog" toggleGroup="$navGroup"
+                          maxWidth="Infinity" styleClass="nav-button" onAction="#onShowCatalog"/>
+
+            <Label fx:id="staffCaption" text="YÖNETİM" styleClass="nav-caption"/>
+            <ToggleButton fx:id="loansNav" text="Ödünç / İade" toggleGroup="$navGroup"
+                          maxWidth="Infinity" styleClass="nav-button" onAction="#onShowLoans"/>
+            <ToggleButton fx:id="membersNav" text="Üyeler" toggleGroup="$navGroup"
+                          maxWidth="Infinity" styleClass="nav-button" onAction="#onShowMembers"/>
+            <ToggleButton fx:id="usersNav" text="Kullanıcılar" toggleGroup="$navGroup"
+                          maxWidth="Infinity" styleClass="nav-button" onAction="#onShowUsers"/>
+
+            <Region VBox.vgrow="ALWAYS"/>
+            <Label text="v0.5" styleClass="brand-subtitle">
+                <padding>
+                    <Insets left="14"/>
+                </padding>
+            </Label>
+        </VBox>
+    </left>
+
     <top>
-        <HBox alignment="CENTER_LEFT" spacing="12" styleClass="top-bar">
-            <padding>
-                <Insets top="12" right="20" bottom="12" left="20"/>
-            </padding>
-            <Label text="Kütüphane Otomasyonu" styleClass="bar-title"/>
+        <HBox styleClass="header" alignment="CENTER_LEFT" spacing="12">
+            <Label fx:id="pageTitle" styleClass="page-title"/>
             <Region HBox.hgrow="ALWAYS"/>
-            <Label fx:id="welcomeLabel"/>
-            <Button text="Çıkış" onAction="#onLogout"/>
+            <MenuButton fx:id="userMenu" styleClass="user-menu">
+                <items>
+                    <MenuItem text="Şifremi değiştir" onAction="#onChangePassword"/>
+                    <MenuItem text="Çıkış yap" onAction="#onLogout"/>
+                </items>
+            </MenuButton>
         </HBox>
     </top>
+
     <center>
-        <TabPane fx:id="tabPane" tabClosingPolicy="UNAVAILABLE">
-            <Tab text="Katalog">
-                <fx:include source="catalog.fxml"/>
-            </Tab>
-            <Tab fx:id="loansTab" text="Ödünç / İade">
-                <fx:include source="loans.fxml"/>
-            </Tab>
-            <Tab fx:id="membersTab" text="Üyeler">
-                <fx:include source="members.fxml"/>
-            </Tab>
-        </TabPane>
+        <StackPane fx:id="contentHost" styleClass="content"/>
     </center>
 </BorderPane>

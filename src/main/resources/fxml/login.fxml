@@ -7,26 +7,48 @@
 <?import javafx.scene.control.ProgressIndicator?>
 <?import javafx.scene.control.TextField?>
 <?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
 
-<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
-      fx:controller="com.library.ui.LoginController"
-      alignment="CENTER" spacing="14" styleClass="login-root">
-    <padding>
-        <Insets top="32" right="40" bottom="32" left="40"/>
-    </padding>
+<HBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.library.ui.LoginController">
+    <VBox styleClass="login-brand" spacing="16" alignment="CENTER_LEFT" prefWidth="400" minWidth="400">
+        <StackPane styleClass="logo">
+            <Label text="K" styleClass="logo-text"/>
+        </StackPane>
+        <Label text="Kütüphane&#10;Otomasyonu" styleClass="login-brand-title" wrapText="true"/>
+        <Label text="Kitap, üye ve ödünç işlemlerini tek yerden, hızlı ve güvenli biçimde yönetin."
+               styleClass="login-brand-text" wrapText="true"/>
+    </VBox>
 
-    <Label text="Kütüphane Otomasyonu" styleClass="app-title"/>
-    <Label text="Devam etmek için giriş yapın" styleClass="muted"/>
+    <VBox styleClass="login-form" spacing="8" alignment="CENTER_LEFT" HBox.hgrow="ALWAYS">
+        <Label text="Tekrar hoş geldiniz" styleClass="login-heading"/>
+        <Label text="Devam etmek için hesabınızla giriş yapın." styleClass="muted">
+            <padding>
+                <Insets bottom="16"/>
+            </padding>
+        </Label>
 
-    <TextField fx:id="usernameField" promptText="Kullanıcı adı" maxWidth="Infinity"/>
-    <PasswordField fx:id="passwordField" promptText="Şifre" maxWidth="Infinity" onAction="#onLogin"/>
+        <Label text="KULLANICI ADI" styleClass="field-label"/>
+        <TextField fx:id="usernameField" promptText="Kullanıcı adınız" maxWidth="Infinity"/>
 
-    <Label fx:id="errorLabel" styleClass="error" wrapText="true" maxWidth="Infinity"/>
+        <Label text="ŞİFRE" styleClass="field-label">
+            <padding>
+                <Insets top="8"/>
+            </padding>
+        </Label>
+        <PasswordField fx:id="passwordField" promptText="Şifreniz" maxWidth="Infinity" onAction="#onLogin"/>
 
-    <HBox alignment="CENTER" spacing="10">
-        <Button fx:id="loginButton" text="Giriş Yap" defaultButton="true" onAction="#onLogin"
-                styleClass="primary"/>
-        <ProgressIndicator fx:id="progress" prefWidth="22" prefHeight="22"/>
-    </HBox>
-</VBox>
+        <Label fx:id="errorLabel" styleClass="error" wrapText="true" maxWidth="Infinity">
+            <padding>
+                <Insets top="6"/>
+            </padding>
+        </Label>
+
+        <HBox alignment="CENTER_LEFT" spacing="12">
+            <Button fx:id="loginButton" text="Giriş Yap" defaultButton="true" onAction="#onLogin"
+                    styleClass="btn-large" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
+            <ProgressIndicator fx:id="progress" prefWidth="24" prefHeight="24"/>
+        </HBox>
+    </VBox>
+</HBox>

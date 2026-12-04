@@ -31,29 +31,47 @@ public final class Navigator {
 
     /** Giriş ekranını gösterir. */
     public void showLogin() {
-        show("/fxml/login.fxml", "Kütüphane Otomasyonu - Giriş", 440, 400, false);
+        show("/fxml/login.fxml", "Kütüphane Otomasyonu - Giriş", 880, 540, false);
     }
 
     /** Ana pencereyi gösterir (oturum açıldıktan sonra). */
     public void showMain() {
-        show("/fxml/main.fxml", "Kütüphane Otomasyonu", 1100, 700, true);
+        show("/fxml/main.fxml", "Kütüphane Otomasyonu", 1280, 780, true);
     }
 
-    private void show(String fxmlPath, String title, double width, double height, boolean resizable) {
+    /**
+     * Bir ekranı sahneye koymadan yükler; ana pencere içeriği değiştirirken kullanır.
+     * Her çağrıda yeni bir örnek oluşur, böylece ekran her açılışta güncel veriyi okur.
+     *
+     * @param fxmlPath sınıf yolu altındaki FXML dosyası
+     * @return yüklenen kök düğüm
+     */
+    public Parent loadView(String fxmlPath) {
+        return load(fxmlPath);
+    }
+
+    private Parent load(String fxmlPath) {
         URL location = Objects.requireNonNull(getClass().getResource(fxmlPath), "Ekran dosyası bulunamadı: " + fxmlPath);
         FXMLLoader loader = new FXMLLoader(location);
         loader.setControllerFactory(this::createController);
-        Parent root;
         try {
-            root = loader.load();
+            return loader.load();
         } catch (IOException e) {
             throw new UncheckedIOException("Ekran yüklenemedi: " + fxmlPath, e);
         }
+    }
+
+    private void show(String fxmlPath, String title, double width, double height, boolean resizable) {
+        Parent root = load(fxmlPath);
         Scene scene = new Scene(root, width, height);
         scene.getStylesheets().add(Objects.requireNonNull(getClass().getResource(STYLESHEET)).toExternalForm());
         stage.setScene(scene);
         stage.setTitle(title);
         stage.setResizable(resizable);
+        if (resizable) {
+            stage.setMinWidth(1000);
+            stage.setMinHeight(650);
+        }
         stage.centerOnScreen();
         stage.show();
     }
