@@ -4,6 +4,8 @@ import com.library.config.AppContext;
 import com.library.security.AuthenticatedUser;
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
+import javafx.scene.control.Tab;
+import javafx.scene.control.TabPane;
 
 import java.util.Objects;
 
@@ -18,6 +20,10 @@ public final class MainController {
 
     @FXML
     private Label welcomeLabel;
+    @FXML
+    private TabPane tabPane;
+    @FXML
+    private Tab membersTab;
 
     public MainController(AppContext context, Navigator navigator) {
         this.context = Objects.requireNonNull(context, "context");
@@ -28,6 +34,9 @@ public final class MainController {
     private void initialize() {
         AuthenticatedUser user = context.sessionContext().requireCurrent();
         welcomeLabel.setText("Hoş geldiniz, " + user.fullName() + " (" + user.role().getDisplayName() + ")");
+        if (!user.isStaff()) {
+            tabPane.getTabs().remove(membersTab);
+        }
     }
 
     @FXML

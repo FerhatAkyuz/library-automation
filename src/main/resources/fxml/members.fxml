@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ProgressIndicator?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Priority?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.library.ui.MembersController" spacing="10">
+    <padding>
+        <Insets top="14" right="16" bottom="14" left="16"/>
+    </padding>
+
+    <HBox alignment="CENTER_LEFT" spacing="8">
+        <TextField fx:id="searchField" promptText="Ada göre ara..." prefWidth="320" onAction="#onSearch"/>
+        <Button text="Ara" onAction="#onSearch" styleClass="primary"/>
+        <Button text="Temizle" onAction="#onClearSearch"/>
+        <ProgressIndicator fx:id="progress" prefWidth="20" prefHeight="20"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Button text="Yeni Üye" onAction="#onNew"/>
+        <Button fx:id="editButton" text="Düzenle" onAction="#onEdit"/>
+        <Button fx:id="toggleButton" text="Pasifleştir" onAction="#onToggleActive"/>
+    </HBox>
+
+    <TableView fx:id="table" VBox.vgrow="ALWAYS">
+        <placeholder>
+            <Label text="Kayıt bulunamadı." styleClass="muted"/>
+        </placeholder>
+        <columns>
+            <TableColumn fx:id="memberNoColumn" text="Üye No" prefWidth="110"/>
+            <TableColumn fx:id="nameColumn" text="Ad Soyad" prefWidth="220"/>
+            <TableColumn fx:id="emailColumn" text="E-posta" prefWidth="220"/>
+            <TableColumn fx:id="phoneColumn" text="Telefon" prefWidth="130"/>
+            <TableColumn fx:id="typeColumn" text="Üyelik" prefWidth="100"/>
+            <TableColumn fx:id="statusColumn" text="Durum" prefWidth="80"/>
+            <TableColumn fx:id="dateColumn" text="Kayıt Tarihi" prefWidth="110"/>
+        </columns>
+    </TableView>
+
+    <Label fx:id="statusLabel" styleClass="muted"/>
+</VBox>
