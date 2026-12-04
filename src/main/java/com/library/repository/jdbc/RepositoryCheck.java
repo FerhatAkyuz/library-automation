@@ -7,11 +7,15 @@ import com.library.config.DatabaseMigrator;
 import com.library.domain.exception.AppException;
 import com.library.domain.exception.BusinessRuleException;
 import com.library.domain.model.Author;
+import com.library.domain.model.Book;
 import com.library.domain.model.Category;
 import com.library.domain.model.Publisher;
 import com.library.repository.AuthorRepository;
+import com.library.repository.BookRepository;
 import com.library.repository.CategoryRepository;
 import com.library.repository.PublisherRepository;
+
+import java.util.List;
 
 /**
  * Geliştirme sırasında JDBC repository'lerini gerçek veritabanında deneyen küçük araç
@@ -19,7 +23,7 @@ import com.library.repository.PublisherRepository;
  * kayıtları sonunda siler; birden çok kez çalıştırılabilir.
  *
  * <p>Kapsam: {@link JdbcPublisherRepository}, {@link JdbcAuthorRepository},
- * {@link JdbcCategoryRepository}.</p>
+ * {@link JdbcCategoryRepository}, {@link JdbcBookRepository} (ilişkiler ve atomiklik dahil).</p>
  *
  * <p>Çalıştırma: {@code mvn compile org.codehaus.mojo:exec-maven-plugin:3.5.0:java
  * "-Dexec.mainClass=com.library.repository.jdbc.RepositoryCheck"}</p>
@@ -46,6 +50,10 @@ public final class RepositoryCheck {
                 runAuthorScenario(new JdbcAuthorRepository(pool));
                 System.out.println("== Category ==");
                 runCategoryScenario(new JdbcCategoryRepository(pool));
+                System.out.println("== Book ==");
+                runBookScenario(new JdbcBookRepository(pool, new JdbcTransactionManager(pool)),
+                        new JdbcPublisherRepository(pool), new JdbcAuthorRepository(pool),
+                        new JdbcCategoryRepository(pool));
             }
             System.out.println("SONUC: BASARILI");
         } catch (IllegalStateException | AppException e) {
@@ -166,6 +174,81 @@ public final class RepositoryCheck {
             System.out.println("  [temizlik] kayit silindi: " + deleted);
         }
         step("7. deleteById    : kayit artik yok", repository.findById(id).isEmpty());
+    }
+
+    private static void runBookScenario(BookRepository books, PublisherRepository publishers,
+                                        AuthorRepository authors, CategoryRepository categories) {
+        String isbn = "9780306406157";
+        // Onceki yarim kalmis bir calistirmadan kalinti varsa temizle
+        books.findByIsbn(isbn).ifPresent(old -> books.deleteById(old.getId()));
+
+        String token = String.valueOf(System.currentTimeMillis());
+        Publisher publisher = publishers.save(new Publisher("Check Kitap Yayinevi " + token));
+        Author author1 = authors.save(new Author("Check Yazar A " + token));
+        Author author2 = authors.save(new Author("Check Yazar B " + token));
+        Category category = categories.save(new Category("Check Kitap Kategori " + token));
+
+        Book book = new Book(isbn, "Check Kitap " + token);
+        book.setPublisher(publisher);
+        book.setPublishYear(2020);
+        book.setPageCount(321);
+        book.addAuthor(author1);
+        book.addAuthor(author2);
+        book.addCategory(category);
+        book = books.save(book);
+        Long id = book.getId();
+        try {
+            step("1. INSERT        : id atandi, created_at dolu", id != null && book.getCreatedAt() != null);
+
+            Book loaded = books.findById(id).orElseThrow();
+            step("2. findById      : yayinevi, 2 yazar, 1 kategori yuklendi",
+                    loaded.getPublisher() != null
+                            && publisher.getName().equals(loaded.getPublisher().getName())
+                            && loaded.getAuthors().size() == 2
+                            && loaded.getCategories().size() == 1);
+            step("3. findByIsbn    : tireli ISBN ile bulundu, existsByIsbn=true",
+                    books.findByIsbn("978-0-306-40615-7").isPresent() && books.existsByIsbn(isbn));
+            step("4. searchByTitle : kucuk harfle bulundu",
+                    books.searchByTitle("check kitap " + token).size() == 1);
+            step("5. findByAuthorId: yazarin kitabi bulundu",
+                    books.findByAuthorId(author1.getId()).size() == 1);
+
+            loaded.setAuthors(List.of(author2));
+            loaded.setPublisher(null);
+            Book updated = books.save(loaded);
+            Book reloaded = books.findById(id).orElseThrow();
+            step("6. UPDATE        : yazarlar degisti, yayinevi kaldirildi, updated_at ilerledi",
+                    reloaded.getAuthors().size() == 1
+                            && reloaded.getAuthors().get(0).getId().equals(author2.getId())
+                            && reloaded.getPublisher() == null
+                            && updated.getUpdatedAt().isAfter(updated.getCreatedAt()));
+
+            // Atomiklik: veritabaninda olmayan yazar kimligi -> tum islem geri alinmali
+            Author ghost = new Author("Hayalet");
+            ghost.setId(987_654_321L);
+            reloaded.setAuthors(List.of(author1, ghost));
+            reloaded.setTitle("Check Kitap Bozuk");
+            boolean rejected = false;
+            try {
+                books.save(reloaded);
+            } catch (BusinessRuleException e) {
+                rejected = true;
+            }
+            Book afterFailure = books.findById(id).orElseThrow();
+            step("7. Atomiklik     : hatali guncelleme reddedildi ve geri alindi",
+                    rejected
+                            && afterFailure.getAuthors().size() == 1
+                            && afterFailure.getTitle().startsWith("Check Kitap ")
+                            && !afterFailure.getTitle().endsWith("Bozuk"));
+        } finally {
+            boolean deleted = books.deleteById(id);
+            authors.deleteById(author1.getId());
+            authors.deleteById(author2.getId());
+            publishers.deleteById(publisher.getId());
+            categories.deleteById(category.getId());
+            System.out.println("  [temizlik] kitap ve bagli kayitlar silindi: " + deleted);
+        }
+        step("8. deleteById    : kitap artik yok", books.findById(id).isEmpty());
     }
 
     private static void step(String description, boolean passed) {
