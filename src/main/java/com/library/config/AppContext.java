@@ -113,7 +113,9 @@ public final class AppContext implements AutoCloseable {
         ConnectionPool pool = new ConnectionPool(DatabaseConfig.from(properties));
         try {
             new DatabaseMigrator(pool.getDataSource(), properties).migrate();
-            return new AppContext(properties, pool);
+            AppContext context = new AppContext(properties, pool);
+            DemoDataSeeder.seedIfEnabled(properties, pool.getDataSource());
+            return context;
         } catch (RuntimeException | Error failure) {
             pool.close();
             throw failure;
