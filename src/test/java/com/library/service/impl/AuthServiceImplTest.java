@@ -6,6 +6,7 @@ import com.library.domain.model.User;
 import com.library.repository.UserRepository;
 import com.library.security.AuthenticatedUser;
 import com.library.security.BCryptPasswordHasher;
+import com.library.security.LoginAttemptLimiter;
 import com.library.security.PasswordHasher;
 import com.library.security.SessionContext;
 import org.junit.jupiter.api.BeforeEach;
@@ -14,6 +15,8 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.time.Clock;
+import java.time.Duration;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -103,6 +106,21 @@ class AuthServiceImplTest {
 
         service.logout();
 
+        assertThat(session.current()).isEmpty();
+    }
+
+    @Test
+    void login_tooManyFailures_locksEvenWithCorrectPassword() {
+        AuthServiceImpl limited = new AuthServiceImpl(userRepository, hasher, session,
+                new LoginAttemptLimiter(Clock.systemUTC(), 2, Duration.ofMinutes(5)));
+        when(userRepository.findByUsername("ayse")).thenReturn(Optional.of(user(true)));
+
+        assertThatThrownBy(() -> limited.login("ayse", "Yanlis1234")).isInstanceOf(AuthenticationException.class);
+        assertThatThrownBy(() -> limited.login("ayse", "Yanlis1234")).isInstanceOf(AuthenticationException.class);
+
+        assertThatThrownBy(() -> limited.login("ayse", "Sifre1234"))
+                .isInstanceOf(AuthenticationException.class)
+                .hasMessageContaining("Çok fazla hatalı deneme");
         assertThat(session.current()).isEmpty();
     }
 }
