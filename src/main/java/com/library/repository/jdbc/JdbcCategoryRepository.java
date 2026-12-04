@@ -74,7 +74,7 @@ public final class JdbcCategoryRepository extends AbstractJdbcRepository<Categor
         }
     }
 
-    private static Category mapRow(ResultSet rs) throws SQLException {
+    static Category mapRow(ResultSet rs) throws SQLException {
         Category category = new Category();
         mapBaseColumns(category, rs);
         category.setName(rs.getString("name"));

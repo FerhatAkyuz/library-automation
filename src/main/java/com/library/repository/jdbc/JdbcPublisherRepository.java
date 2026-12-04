@@ -76,7 +76,7 @@ public final class JdbcPublisherRepository extends AbstractJdbcRepository<Publis
         }
     }
 
-    private static Publisher mapRow(ResultSet rs) throws SQLException {
+    static Publisher mapRow(ResultSet rs) throws SQLException {
         Publisher publisher = new Publisher();
         mapBaseColumns(publisher, rs);
         publisher.setName(rs.getString("name"));
