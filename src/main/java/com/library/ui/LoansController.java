@@ -75,6 +75,10 @@ public final class LoansController {
     @FXML
     private TableColumn<LoanRow, String> statusColumn;
     @FXML
+    private TableColumn<LoanRow, String> fineColumn;
+    @FXML
+    private TextField returnBarcodeField;
+    @FXML
     private Button returnButton;
     @FXML
     private Button renewButton;
@@ -99,6 +103,9 @@ public final class LoansController {
         renewColumn.setCellValueFactory(cell -> new ReadOnlyStringWrapper(String.valueOf(cell.getValue().renewCount())));
         statusColumn.setCellValueFactory(cell -> new ReadOnlyStringWrapper(cell.getValue().statusText()));
         statusColumn.setCellFactory(column -> new BadgeCell<>());
+        fineColumn.setCellValueFactory(cell -> new ReadOnlyStringWrapper(FineCalculator.format(
+                FineCalculator.fine(cell.getValue().dueDateValue(), LocalDate.now(), cell.getValue().returned(),
+                        FineCalculator.DAILY_RATE))));
 
         dueDatePicker.setValue(LocalDate.now().plusDays(DEFAULT_LOAN_DAYS));
         filterBox.getItems().addAll(LoanFilter.values());
@@ -147,6 +154,31 @@ public final class LoansController {
         context.loanService().borrowCopy(member.getId(), copy.getId(), null, dueDate);
         return "Ödünç verildi: " + member.getFullName() + " / " + copy.getBarcode()
                 + " (son teslim " + dueDate.format(DATE_FORMAT) + ")";
+    }
+
+    /** Barkodu okutulan nüshanın açık ödünç kaydını bulup iade alır. */
+    @FXML
+    private void onReturnByBarcode() {
+        String barcode = returnBarcodeField.getText() == null ? "" : returnBarcodeField.getText().strip();
+        if (barcode.isEmpty()) {
+            return;
+        }
+        setBusy(true);
+        showMessage(null, false);
+        AsyncTasks.run(() -> {
+            BookCopy copy = context.bookCopyService().findByBarcode(barcode)
+                    .orElseThrow(() -> new BusinessRuleException("Nüsha bulunamadı: " + barcode));
+            var loan = context.loanService().listByStatus(LoanStatus.ACTIVE).stream()
+                    .filter(candidate -> candidate.getCopyId().equals(copy.getId()))
+                    .findFirst()
+                    .orElseThrow(() -> new BusinessRuleException("Bu nüsha şu an ödünçte değil: " + barcode));
+            context.loanService().returnLoan(loan.getId(), null);
+            return barcode;
+        }, done -> {
+            returnBarcodeField.clear();
+            showMessage("İade alındı: " + done, true);
+            load();
+        }, this::failInline);
     }
 
     @FXML

@@ -26,6 +26,7 @@
         <Region HBox.hgrow="ALWAYS"/>
         <Button text="CSV" onAction="#onExport"/>
         <Button text="+ Yeni Üye" styleClass="btn-primary" onAction="#onNew"/>
+        <Button fx:id="historyButton" text="Ödünç Geçmişi" onAction="#onHistory"/>
         <Button fx:id="editButton" text="Düzenle" onAction="#onEdit"/>
         <Button fx:id="toggleButton" text="Pasifleştir" styleClass="btn-danger" onAction="#onToggleActive"/>
     </HBox>
