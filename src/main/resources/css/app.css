@@ -1,0 +1,48 @@
+.root {
+    -fx-font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    -fx-font-size: 14px;
+    -fx-base: #f4f6f8;
+}
+
+.login-root {
+    -fx-background-color: #ffffff;
+}
+
+.app-title {
+    -fx-font-size: 24px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #1f3a5f;
+}
+
+.muted {
+    -fx-text-fill: #6b7785;
+}
+
+.error {
+    -fx-text-fill: #b3261e;
+}
+
+.primary {
+    -fx-background-color: #1f3a5f;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+    -fx-background-radius: 6;
+    -fx-padding: 8 28 8 28;
+}
+
+.primary:hover {
+    -fx-background-color: #2a4d7f;
+}
+
+.top-bar {
+    -fx-background-color: #1f3a5f;
+}
+
+.top-bar .label {
+    -fx-text-fill: white;
+}
+
+.bar-title {
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+}
