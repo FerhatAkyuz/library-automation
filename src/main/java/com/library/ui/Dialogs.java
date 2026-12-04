@@ -21,6 +21,13 @@ public final class Dialogs {
         alert.showAndWait();
     }
 
+    public static void info(String message) {
+        Alert alert = new Alert(Alert.AlertType.INFORMATION, message, ButtonType.OK);
+        alert.setTitle("Bilgi");
+        alert.setHeaderText(null);
+        alert.showAndWait();
+    }
+
     /**
      * @return kullanıcı onayladıysa {@code true}
      */

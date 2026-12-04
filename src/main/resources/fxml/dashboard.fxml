@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.library.ui.DashboardController" spacing="20">
+    <padding>
+        <Insets top="28" right="28" bottom="28" left="28"/>
+    </padding>
+
+    <VBox spacing="4">
+        <Label fx:id="greetingLabel" styleClass="page-title"/>
+        <Label fx:id="subtitleLabel" styleClass="page-subtitle"/>
+    </VBox>
+
+    <Label fx:id="errorLabel" styleClass="error" wrapText="true"/>
+
+    <GridPane fx:id="statsGrid" hgap="18" vgap="18">
+        <columnConstraints>
+            <ColumnConstraints percentWidth="33.3"/>
+            <ColumnConstraints percentWidth="33.3"/>
+            <ColumnConstraints percentWidth="33.3"/>
+        </columnConstraints>
+
+        <VBox styleClass="stat-card" GridPane.columnIndex="0" GridPane.rowIndex="0">
+            <HBox spacing="8" alignment="CENTER_LEFT">
+                <Region styleClass="dot,dot-indigo"/>
+                <Label text="Kitap (başlık)" styleClass="stat-caption"/>
+            </HBox>
+            <Label fx:id="booksValue" text="–" styleClass="stat-value"/>
+        </VBox>
+        <VBox styleClass="stat-card" GridPane.columnIndex="1" GridPane.rowIndex="0">
+            <HBox spacing="8" alignment="CENTER_LEFT">
+                <Region styleClass="dot,dot-violet"/>
+                <Label text="Toplam nüsha" styleClass="stat-caption"/>
+            </HBox>
+            <Label fx:id="copiesValue" text="–" styleClass="stat-value"/>
+        </VBox>
+        <VBox styleClass="stat-card" GridPane.columnIndex="2" GridPane.rowIndex="0">
+            <HBox spacing="8" alignment="CENTER_LEFT">
+                <Region styleClass="dot,dot-green"/>
+                <Label text="Rafta (müsait)" styleClass="stat-caption"/>
+            </HBox>
+            <Label fx:id="availableValue" text="–" styleClass="stat-value"/>
+        </VBox>
+        <VBox styleClass="stat-card" GridPane.columnIndex="0" GridPane.rowIndex="1">
+            <HBox spacing="8" alignment="CENTER_LEFT">
+                <Region styleClass="dot,dot-sky"/>
+                <Label text="Kayıtlı üye" styleClass="stat-caption"/>
+            </HBox>
+            <Label fx:id="membersValue" text="–" styleClass="stat-value"/>
+        </VBox>
+        <VBox styleClass="stat-card" GridPane.columnIndex="1" GridPane.rowIndex="1">
+            <HBox spacing="8" alignment="CENTER_LEFT">
+                <Region styleClass="dot,dot-amber"/>
+                <Label text="Aktif ödünç" styleClass="stat-caption"/>
+            </HBox>
+            <Label fx:id="activeValue" text="–" styleClass="stat-value"/>
+        </VBox>
+        <VBox styleClass="stat-card" GridPane.columnIndex="2" GridPane.rowIndex="1">
+            <HBox spacing="8" alignment="CENTER_LEFT">
+                <Region styleClass="dot,dot-red"/>
+                <Label text="Geciken iade" styleClass="stat-caption"/>
+            </HBox>
+            <Label fx:id="overdueValue" text="–" styleClass="stat-value"/>
+        </VBox>
+    </GridPane>
+</VBox>
