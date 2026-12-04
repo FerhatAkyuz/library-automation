@@ -28,6 +28,9 @@
             <Tab text="Katalog">
                 <fx:include source="catalog.fxml"/>
             </Tab>
+            <Tab fx:id="loansTab" text="Ödünç / İade">
+                <fx:include source="loans.fxml"/>
+            </Tab>
             <Tab fx:id="membersTab" text="Üyeler">
                 <fx:include source="members.fxml"/>
             </Tab>

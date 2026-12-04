@@ -24,6 +24,8 @@ public final class MainController {
     private TabPane tabPane;
     @FXML
     private Tab membersTab;
+    @FXML
+    private Tab loansTab;
 
     public MainController(AppContext context, Navigator navigator) {
         this.context = Objects.requireNonNull(context, "context");
@@ -35,7 +37,7 @@ public final class MainController {
         AuthenticatedUser user = context.sessionContext().requireCurrent();
         welcomeLabel.setText("Hoş geldiniz, " + user.fullName() + " (" + user.role().getDisplayName() + ")");
         if (!user.isStaff()) {
-            tabPane.getTabs().remove(membersTab);
+            tabPane.getTabs().removeAll(membersTab, loansTab);
         }
     }
 
