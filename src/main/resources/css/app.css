@@ -1,57 +1,610 @@
+/* =====================================================================
+   Kütüphane Otomasyonu - Tema
+   Palet: lacivert kenar çubuğu, indigo vurgu, açık gri zemin, beyaz kartlar.
+   Renkler .root üzerinde tanımlanır; başka hiçbir yerde sabit renk kodu tekrar edilmez.
+   ===================================================================== */
+
 .root {
+    -app-bg: #f4f6fb;
+    -surface: #ffffff;
+    -sidebar: #0f172a;
+    -sidebar-hover: #1e293b;
+    -primary: #4f46e5;
+    -primary-hover: #4338ca;
+    -primary-soft: #eef2ff;
+    -text: #0f172a;
+    -text-muted: #64748b;
+    -border: #e2e8f0;
+    -row-hover: #f8fafc;
+    -danger: #dc2626;
+    -danger-soft: #fee2e2;
+    -success: #15803d;
+    -success-soft: #dcfce7;
+    -warning: #b45309;
+    -warning-soft: #fef3c7;
+    -info: #0369a1;
+    -info-soft: #e0f2fe;
+
     -fx-font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
     -fx-font-size: 14px;
-    -fx-base: #f4f6f8;
+    -fx-background-color: -app-bg;
+    -fx-text-fill: -text;
+    -fx-focus-color: -primary;
+    -fx-faint-focus-color: transparent;
+    -fx-accent: -primary;
 }
 
-.login-root {
-    -fx-background-color: #ffffff;
+.label {
+    -fx-text-fill: -text;
 }
 
-.app-title {
-    -fx-font-size: 24px;
-    -fx-font-weight: bold;
-    -fx-text-fill: #1f3a5f;
-}
-
+/* ---------- Yazı stilleri ---------- */
 .muted {
-    -fx-text-fill: #6b7785;
+    -fx-text-fill: -text-muted;
 }
 
-.error {
-    -fx-text-fill: #b3261e;
-}
-
-.primary {
-    -fx-background-color: #1f3a5f;
-    -fx-text-fill: white;
+.page-title {
+    -fx-font-size: 22px;
     -fx-font-weight: bold;
-    -fx-background-radius: 6;
-    -fx-padding: 8 28 8 28;
+    -fx-text-fill: -text;
 }
 
-.primary:hover {
-    -fx-background-color: #2a4d7f;
-}
-
-.top-bar {
-    -fx-background-color: #1f3a5f;
-}
-
-.top-bar .label {
-    -fx-text-fill: white;
-}
-
-.bar-title {
-    -fx-font-size: 18px;
-    -fx-font-weight: bold;
-}
-
-.success {
-    -fx-text-fill: #1b7a3d;
+.page-subtitle {
+    -fx-font-size: 13px;
+    -fx-text-fill: -text-muted;
 }
 
 .section-title {
+    -fx-font-size: 15px;
     -fx-font-weight: bold;
-    -fx-text-fill: #1f3a5f;
+    -fx-text-fill: -text;
+}
+
+.field-label {
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -text-muted;
+}
+
+.error {
+    -fx-text-fill: -danger;
+}
+
+.success {
+    -fx-text-fill: -success;
+}
+
+.notice {
+    -fx-background-color: -danger-soft;
+    -fx-background-radius: 8;
+    -fx-padding: 10 14;
+}
+
+.notice-success {
+    -fx-background-color: -success-soft;
+    -fx-background-radius: 8;
+    -fx-padding: 10 14;
+}
+
+/* ---------- Kart ---------- */
+.card {
+    -fx-background-color: -surface;
+    -fx-background-radius: 14;
+    -fx-border-color: -border;
+    -fx-border-radius: 14;
+    -fx-effect: dropshadow(gaussian, rgba(15, 23, 42, 0.06), 14, 0, 0, 3);
+}
+
+/* ---------- Giriş ekranı ---------- */
+.login-brand {
+    -fx-background-color: linear-gradient(to bottom right, #312e81, #4f46e5 55%, #7c3aed);
+    -fx-padding: 48;
+}
+
+.login-brand-title {
+    -fx-font-size: 34px;
+    -fx-font-weight: bold;
+    -fx-text-fill: white;
+}
+
+.login-brand-text {
+    -fx-font-size: 15px;
+    -fx-text-fill: rgba(255, 255, 255, 0.82);
+}
+
+.login-form {
+    -fx-background-color: -surface;
+    -fx-padding: 56 56 40 56;
+}
+
+.login-heading {
+    -fx-font-size: 26px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -text;
+}
+
+.logo {
+    -fx-background-color: rgba(255, 255, 255, 0.16);
+    -fx-background-radius: 14;
+    -fx-min-width: 52;
+    -fx-min-height: 52;
+    -fx-pref-width: 52;
+    -fx-pref-height: 52;
+}
+
+.logo-text {
+    -fx-font-size: 26px;
+    -fx-font-weight: bold;
+    -fx-text-fill: white;
+}
+
+.logo-small {
+    -fx-background-color: -primary;
+    -fx-background-radius: 12;
+    -fx-min-width: 40;
+    -fx-min-height: 40;
+    -fx-pref-width: 40;
+    -fx-pref-height: 40;
+}
+
+.logo-small .label {
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+    -fx-text-fill: white;
+}
+
+/* ---------- Kabuk: kenar çubuğu ve başlık ---------- */
+.sidebar {
+    -fx-background-color: -sidebar;
+    -fx-padding: 22 14 22 14;
+}
+
+.brand-title {
+    -fx-font-size: 17px;
+    -fx-font-weight: bold;
+    -fx-text-fill: white;
+}
+
+.brand-subtitle {
+    -fx-font-size: 12px;
+    -fx-text-fill: #94a3b8;
+}
+
+.nav-caption {
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #64748b;
+    -fx-padding: 22 0 6 14;
+}
+
+.nav-button {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-background-radius: 10;
+    -fx-border-color: transparent;
+    -fx-text-fill: #cbd5e1;
+    -fx-font-size: 14px;
+    -fx-alignment: CENTER_LEFT;
+    -fx-padding: 11 14 11 14;
+    -fx-cursor: hand;
+}
+
+.nav-button:hover {
+    -fx-background-color: -sidebar-hover;
+    -fx-text-fill: white;
+}
+
+.nav-button:selected {
+    -fx-background-color: -primary;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+}
+
+.header {
+    -fx-background-color: -surface;
+    -fx-border-color: transparent transparent -border transparent;
+    -fx-padding: 16 28 16 28;
+}
+
+.content {
+    -fx-background-color: -app-bg;
+}
+
+.user-menu {
+    -fx-background-color: transparent;
+    -fx-background-radius: 28;
+    -fx-border-color: -border;
+    -fx-border-radius: 28;
+    -fx-padding: 4 12 4 6;
+    -fx-cursor: hand;
+}
+
+.user-menu:hover,
+.user-menu:showing {
+    -fx-background-color: -row-hover;
+}
+
+.avatar {
+    -fx-background-color: -primary;
+    -fx-background-radius: 20;
+    -fx-min-width: 34;
+    -fx-min-height: 34;
+    -fx-pref-width: 34;
+    -fx-pref-height: 34;
+}
+
+.avatar .label {
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+    -fx-font-size: 13px;
+}
+
+.user-name {
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+}
+
+.user-role {
+    -fx-font-size: 11px;
+    -fx-text-fill: -text-muted;
+}
+
+.context-menu {
+    -fx-background-color: -surface;
+    -fx-background-radius: 10;
+    -fx-border-color: -border;
+    -fx-border-radius: 10;
+    -fx-padding: 6;
+    -fx-effect: dropshadow(gaussian, rgba(15, 23, 42, 0.16), 16, 0, 0, 4);
+}
+
+.menu-item {
+    -fx-background-radius: 6;
+    -fx-padding: 8 14 8 14;
+}
+
+.menu-item:focused {
+    -fx-background-color: -primary-soft;
+}
+
+.menu-item:focused .label {
+    -fx-text-fill: -text;
+}
+
+/* ---------- Ana sayfa istatistik kartları ---------- */
+.stat-card {
+    -fx-background-color: -surface;
+    -fx-background-radius: 14;
+    -fx-border-color: -border;
+    -fx-border-radius: 14;
+    -fx-padding: 20;
+    -fx-spacing: 10;
+    -fx-effect: dropshadow(gaussian, rgba(15, 23, 42, 0.06), 14, 0, 0, 3);
+}
+
+.stat-value {
+    -fx-font-size: 34px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -text;
+}
+
+.stat-value-danger {
+    -fx-text-fill: -danger;
+}
+
+.stat-caption {
+    -fx-font-size: 13px;
+    -fx-text-fill: -text-muted;
+}
+
+.dot {
+    -fx-background-radius: 6;
+    -fx-min-width: 12;
+    -fx-min-height: 12;
+    -fx-pref-width: 12;
+    -fx-pref-height: 12;
+}
+
+.dot-indigo { -fx-background-color: #6366f1; }
+.dot-violet { -fx-background-color: #8b5cf6; }
+.dot-green { -fx-background-color: #22c55e; }
+.dot-sky { -fx-background-color: #0ea5e9; }
+.dot-amber { -fx-background-color: #f59e0b; }
+.dot-red { -fx-background-color: #ef4444; }
+
+/* ---------- Düğmeler ---------- */
+.button {
+    -fx-background-color: -surface;
+    -fx-background-insets: 0;
+    -fx-background-radius: 8;
+    -fx-border-color: -border;
+    -fx-border-radius: 8;
+    -fx-text-fill: -text;
+    -fx-padding: 8 16 8 16;
+    -fx-cursor: hand;
+}
+
+.button:hover {
+    -fx-background-color: -row-hover;
+    -fx-border-color: #cbd5e1;
+}
+
+.button:disabled {
+    -fx-opacity: 0.45;
+}
+
+.button:default,
+.btn-primary,
+.primary {
+    -fx-background-color: -primary;
+    -fx-border-color: -primary;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+}
+
+.button:default:hover,
+.btn-primary:hover,
+.primary:hover {
+    -fx-background-color: -primary-hover;
+    -fx-border-color: -primary-hover;
+}
+
+.btn-danger {
+    -fx-background-color: -danger-soft;
+    -fx-border-color: transparent;
+    -fx-text-fill: -danger;
+    -fx-font-weight: bold;
+}
+
+.btn-danger:hover {
+    -fx-background-color: #fecaca;
+    -fx-border-color: transparent;
+}
+
+.btn-large {
+    -fx-padding: 12 20 12 20;
+    -fx-font-size: 15px;
+}
+
+/* ---------- Giriş alanları ---------- */
+.text-field,
+.password-field,
+.text-area {
+    -fx-background-color: -surface;
+    -fx-background-radius: 8;
+    -fx-border-color: -border;
+    -fx-border-radius: 8;
+    -fx-padding: 9 12 9 12;
+    -fx-prompt-text-fill: #94a3b8;
+}
+
+.text-area .content {
+    -fx-background-color: transparent;
+}
+
+.text-area {
+    -fx-padding: 2;
+}
+
+.text-field:focused,
+.password-field:focused,
+.text-area:focused {
+    -fx-border-color: -primary;
+    -fx-background-insets: 0;
+}
+
+.combo-box-base,
+.date-picker {
+    -fx-background-color: -surface;
+    -fx-background-radius: 8;
+    -fx-border-color: -border;
+    -fx-border-radius: 8;
+}
+
+.combo-box-base:focused,
+.date-picker:focused {
+    -fx-border-color: -primary;
+}
+
+.combo-box-base .arrow-button,
+.date-picker .arrow-button {
+    -fx-background-color: transparent;
+}
+
+.date-picker .text-field,
+.combo-box-base .text-field {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+}
+
+.combo-box-popup .list-view {
+    -fx-background-color: -surface;
+    -fx-border-color: -border;
+    -fx-background-radius: 8;
+    -fx-border-radius: 8;
+}
+
+.list-view {
+    -fx-background-color: -surface;
+    -fx-background-radius: 8;
+    -fx-border-color: -border;
+    -fx-border-radius: 8;
+}
+
+.list-cell:filled:selected,
+.list-cell:filled:selected:focused {
+    -fx-background-color: -primary-soft;
+    -fx-text-fill: -text;
+}
+
+.list-cell:filled:hover {
+    -fx-background-color: -row-hover;
+}
+
+.separator .line {
+    -fx-border-color: -border;
+    -fx-border-width: 1 0 0 0;
+}
+
+/* ---------- Tablo ---------- */
+.table-view {
+    -fx-background-color: -surface;
+    -fx-background-radius: 12;
+    -fx-border-color: -border;
+    -fx-border-radius: 12;
+    -fx-padding: 0;
+    -fx-table-cell-border-color: transparent;
+    -fx-fixed-cell-size: 46;
+}
+
+.table-view:focused {
+    -fx-background-insets: 0;
+}
+
+.table-view .column-header-background {
+    -fx-background-color: #f8fafc;
+    -fx-background-radius: 12 12 0 0;
+}
+
+.table-view .column-header,
+.table-view .filler {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent transparent -border transparent;
+    -fx-size: 44;
+}
+
+.table-view .column-header .label {
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -text-muted;
+    -fx-alignment: CENTER_LEFT;
+}
+
+.table-row-cell {
+    -fx-background-color: -surface;
+    -fx-border-color: transparent transparent #f1f5f9 transparent;
+}
+
+.table-row-cell:odd {
+    -fx-background-color: -surface;
+}
+
+.table-row-cell:hover {
+    -fx-background-color: -row-hover;
+}
+
+.table-row-cell:selected,
+.table-row-cell:selected:hover {
+    -fx-background-color: -primary-soft;
+}
+
+.table-cell {
+    -fx-padding: 0 12 0 12;
+    -fx-alignment: CENTER_LEFT;
+    -fx-text-fill: -text;
+}
+
+.table-row-cell:selected .table-cell {
+    -fx-text-fill: -text;
+}
+
+.table-view .placeholder .label {
+    -fx-text-fill: -text-muted;
+}
+
+/* ---------- Durum rozetleri (tablo hücreleri) ---------- */
+.badge {
+    -fx-background-radius: 20;
+    -fx-padding: 3 10 3 10;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+}
+
+.badge-success {
+    -fx-background-color: -success-soft;
+}
+
+.badge-success .text,
+.badge-success {
+    -fx-text-fill: -success;
+}
+
+.badge-danger {
+    -fx-background-color: -danger-soft;
+    -fx-text-fill: -danger;
+}
+
+.badge-warning {
+    -fx-background-color: -warning-soft;
+    -fx-text-fill: -warning;
+}
+
+.badge-info {
+    -fx-background-color: -info-soft;
+    -fx-text-fill: -info;
+}
+
+.badge-neutral {
+    -fx-background-color: #f1f5f9;
+    -fx-text-fill: -text-muted;
+}
+
+/* ---------- Kaydırma çubukları ---------- */
+.scroll-bar {
+    -fx-background-color: transparent;
+}
+
+.scroll-bar .track,
+.scroll-bar .track-background {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+}
+
+.scroll-bar .thumb {
+    -fx-background-color: #cbd5e1;
+    -fx-background-radius: 8;
+}
+
+.scroll-bar .thumb:hover {
+    -fx-background-color: #94a3b8;
+}
+
+.scroll-bar .increment-button,
+.scroll-bar .decrement-button {
+    -fx-padding: 0;
+    -fx-background-color: transparent;
+}
+
+.scroll-bar .increment-arrow,
+.scroll-bar .decrement-arrow {
+    -fx-padding: 0;
+    -fx-shape: " ";
+}
+
+/* ---------- İletişim kutuları ---------- */
+.dialog-pane {
+    -fx-background-color: -surface;
+}
+
+.dialog-pane .header-panel {
+    -fx-background-color: -surface;
+}
+
+.dialog-pane > .button-bar > .container {
+    -fx-background-color: -app-bg;
+    -fx-padding: 10 16 10 16;
+}
+
+.dialog-pane > .content.label {
+    -fx-padding: 8 8 8 8;
+}
+
+.progress-indicator {
+    -fx-progress-color: -primary;
+}
+
+.tooltip {
+    -fx-background-color: -sidebar;
+    -fx-text-fill: white;
+    -fx-background-radius: 6;
 }
