@@ -119,4 +119,17 @@ class JdbcUserRepositoryIT {
         assertFalse(loaded.isActive());
         assertEquals("yeni-hash", loaded.getPasswordHash());
     }
+
+    @Test
+    void countActiveByRole_countsOnlyActiveUsersOfThatRole() {
+        repository.save(new User("admin1", HASH, "Admin Bir", Role.ADMIN));
+        User passive = repository.save(new User("admin2", HASH, "Admin Iki", Role.ADMIN));
+        passive.setActive(false);
+        repository.save(passive);
+        repository.save(new User("kutuphane", HASH, "Kütüphaneci", Role.LIBRARIAN));
+
+        assertEquals(1, repository.countActiveByRole(Role.ADMIN));
+        assertEquals(1, repository.countActiveByRole(Role.LIBRARIAN));
+        assertEquals(0, repository.countActiveByRole(Role.MEMBER));
+    }
 }
