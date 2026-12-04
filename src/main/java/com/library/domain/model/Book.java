@@ -315,6 +315,19 @@ public final class Book extends BaseEntity {
     // ISBN doğrulama (iş kuralı)
     // ------------------------------------------------------------------
 
+    /**
+     * Ham ISBN metnini doğrular ve saklama biçimine çevirir: tire ve boşluklar atılır, harfler
+     * büyütülür. Veritabanında ISBN ile arama yaparken, kullanıcının tireli yazdığı değeri aynı
+     * biçime getirmek için de kullanılır.
+     *
+     * @param raw ham ISBN (ör. {@code 978-0-306-40615-7}); {@code null} veya boş olabilir
+     * @return normalleştirilmiş ISBN (ör. {@code 9780306406157}); girdi boşsa {@code null}
+     * @throws ValidationException uzunluk veya sağlama toplamı geçersizse
+     */
+    public static String normalizeIsbn(String raw) {
+        return normalizeAndValidateIsbn(raw);
+    }
+
     private static String normalizeAndValidateIsbn(String raw) {
         if (raw == null || raw.isBlank()) {
             return null;
