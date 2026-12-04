@@ -13,6 +13,7 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
+import javafx.scene.shape.Rectangle;
 import javafx.scene.layout.VBox;
 import javafx.geometry.Pos;
 
@@ -36,6 +37,8 @@ public final class DashboardController {
     private Label subtitleLabel;
     @FXML
     private Label errorLabel;
+    @FXML
+    private StackPane heroArt;
     @FXML
     private GridPane statsGrid;
     @FXML
@@ -77,6 +80,12 @@ public final class DashboardController {
     private void initialize() {
         AuthenticatedUser user = context.sessionContext().requireCurrent();
         greetingLabel.setText("Merhaba, " + user.fullName());
+        Rectangle clip = new Rectangle();
+        clip.widthProperty().bind(heroArt.widthProperty());
+        clip.heightProperty().bind(heroArt.heightProperty());
+        heroArt.setClip(clip);
+        heroArt.setAlignment(Pos.BOTTOM_CENTER);
+        heroArt.getChildren().add(LoginIllustration.createScaled(0.3));
         errorLabel.setVisible(false);
         errorLabel.setManaged(false);
 
