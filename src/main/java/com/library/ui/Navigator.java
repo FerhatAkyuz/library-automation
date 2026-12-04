@@ -23,6 +23,7 @@ public final class Navigator {
 
     private final Stage stage;
     private final AppContext context;
+    private boolean mainShown;
 
     public Navigator(Stage stage, AppContext context) {
         this.stage = Objects.requireNonNull(stage, "stage");
@@ -31,12 +32,34 @@ public final class Navigator {
 
     /** Giriş ekranını gösterir. */
     public void showLogin() {
+        saveWindowSizeIfMain();
         show("/fxml/login.fxml", "Kütüphane Otomasyonu - Giriş", 880, 540, false);
     }
 
     /** Ana pencereyi gösterir (oturum açıldıktan sonra). */
     public void showMain() {
-        show("/fxml/main.fxml", "Kütüphane Otomasyonu", 1280, 780, true);
+        show("/fxml/main.fxml", "Kütüphane Otomasyonu", UiPreferences.windowWidth(),
+                UiPreferences.windowHeight(), true);
+        mainShown = true;
+        stage.setOnCloseRequest(event -> saveWindowSizeIfMain());
+    }
+
+    /** Koyu/açık tema tercihini verilen kök düğüme uygular. */
+    public void applyTheme(Parent root) {
+        if (UiPreferences.isDark()) {
+            if (!root.getStyleClass().contains("dark")) {
+                root.getStyleClass().add("dark");
+            }
+        } else {
+            root.getStyleClass().remove("dark");
+        }
+    }
+
+    private void saveWindowSizeIfMain() {
+        if (mainShown && !stage.isMaximized() && !stage.isIconified()) {
+            UiPreferences.saveWindowSize(stage.getWidth(), stage.getHeight());
+        }
+        mainShown = false;
     }
 
     /**
@@ -63,6 +86,7 @@ public final class Navigator {
 
     private void show(String fxmlPath, String title, double width, double height, boolean resizable) {
         Parent root = load(fxmlPath);
+        applyTheme(root);
         Scene scene = new Scene(root, width, height);
         scene.getStylesheets().add(Objects.requireNonNull(getClass().getResource(STYLESHEET)).toExternalForm());
         stage.setScene(scene);

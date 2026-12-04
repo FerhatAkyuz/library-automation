@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <?import javafx.geometry.Insets?>
+<?import javafx.scene.control.CheckMenuItem?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.MenuButton?>
 <?import javafx.scene.control.MenuItem?>
@@ -63,6 +64,7 @@
             <Region HBox.hgrow="ALWAYS"/>
             <MenuButton fx:id="userMenu" styleClass="user-menu">
                 <items>
+                    <CheckMenuItem fx:id="darkThemeItem" text="Koyu tema" onAction="#onToggleTheme"/>
                     <MenuItem text="Şifremi değiştir" onAction="#onChangePassword"/>
                     <MenuItem text="Çıkış yap" onAction="#onLogout"/>
                 </items>

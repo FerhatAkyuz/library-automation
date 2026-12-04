@@ -5,6 +5,7 @@ import com.library.domain.enums.Role;
 import com.library.security.AuthenticatedUser;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
+import javafx.scene.control.CheckMenuItem;
 import javafx.scene.control.Label;
 import javafx.scene.control.MenuButton;
 import javafx.scene.control.Toggle;
@@ -44,6 +45,8 @@ public final class MainController {
     private MenuButton userMenu;
     @FXML
     private StackPane contentHost;
+    @FXML
+    private CheckMenuItem darkThemeItem;
 
     public MainController(AppContext context, Navigator navigator) {
         this.context = Objects.requireNonNull(context, "context");
@@ -53,6 +56,7 @@ public final class MainController {
     @FXML
     private void initialize() {
         AuthenticatedUser user = context.sessionContext().requireCurrent();
+        darkThemeItem.setSelected(UiPreferences.isDark());
         userMenu.setText(user.fullName() + " · " + user.role().getDisplayName());
 
         boolean staff = user.isStaff();
@@ -95,6 +99,12 @@ public final class MainController {
     @FXML
     private void onShowUsers() {
         show("Kullanıcılar", "/fxml/users.fxml");
+    }
+
+    @FXML
+    private void onToggleTheme() {
+        UiPreferences.setDark(darkThemeItem.isSelected());
+        navigator.applyTheme(contentHost.getScene().getRoot());
     }
 
     @FXML
