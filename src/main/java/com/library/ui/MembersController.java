@@ -44,6 +44,8 @@ public final class MembersController {
     @FXML
     private TableColumn<MemberRow, String> dateColumn;
     @FXML
+    private Button historyButton;
+    @FXML
     private Button editButton;
     @FXML
     private Button toggleButton;
@@ -68,6 +70,7 @@ public final class MembersController {
         statusColumn.setCellFactory(column -> new BadgeCell<>());
         dateColumn.setCellValueFactory(cell -> new ReadOnlyStringWrapper(cell.getValue().registeredAt()));
 
+        historyButton.disableProperty().bind(table.getSelectionModel().selectedItemProperty().isNull());
         editButton.disableProperty().bind(table.getSelectionModel().selectedItemProperty().isNull());
         toggleButton.disableProperty().bind(table.getSelectionModel().selectedItemProperty().isNull());
         table.getSelectionModel().selectedItemProperty().addListener((observable, previous, selected) ->
@@ -108,6 +111,14 @@ public final class MembersController {
                         .map(r -> List.of(r.memberNo(), r.fullName(), r.email(), r.phone(), r.membershipType(),
                                 r.active() ? "Aktif" : "Pasif", r.registeredAt()))
                         .toList());
+    }
+
+    @FXML
+    private void onHistory() {
+        MemberRow selected = table.getSelectionModel().getSelectedItem();
+        if (selected != null) {
+            MemberHistoryDialog.show(table.getScene().getWindow(), context, selected.id());
+        }
     }
 
     @FXML
