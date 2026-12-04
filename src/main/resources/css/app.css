@@ -993,3 +993,29 @@
     -fx-border-color: #cbd5e1;
     -fx-background-color: -surface;
 }
+
+/* ---------- Bildirim (toast) ---------- */
+.toast {
+    -fx-background-color: rgba(15, 23, 42, 0.92);
+    -fx-background-radius: 30;
+    -fx-text-fill: white;
+    -fx-font-size: 14px;
+    -fx-padding: 12 26 12 26;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.35), 18, 0, 0, 6);
+}
+
+.ghost-button {
+    -fx-background-color: rgba(255, 255, 255, 0.10);
+    -fx-background-radius: 40;
+    -fx-border-color: rgba(255, 255, 255, 0.75);
+    -fx-border-radius: 40;
+    -fx-text-fill: white;
+    -fx-font-size: 16px;
+    -fx-padding: 14 34 14 34;
+    -fx-cursor: hand;
+}
+
+.ghost-button:hover {
+    -fx-background-color: rgba(255, 255, 255, 0.22);
+    -fx-border-color: white;
+}

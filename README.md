@@ -81,3 +81,11 @@ Kapsam raporu: `target/site/jacoco/index.html`
 ## Lisans
 
 Eğitim ve portföy amaçlıdır.
+
+## Ek özellikler (v0.7.0)
+
+- **Modern Klasikler** serisi (93 eser, 183 baskı) demo verisine eklenir; kategori yoksa açılışta otomatik yüklenir.
+- Katalogda **kart görünümü**, "sadece müsait" filtresi ve kitap ayrıntı penceresi.
+- Gecikme **ceza** hesabı, üye **ödünç geçmişi**, **barkodla hızlı iade**.
+- **Raporlar** ekranı (aylık ödünç grafiği, en aktif üyeler; Ctrl+6).
+- Panoda **"Bana Kitap Öner"** düğmesi, Türkçe alfabeye uygun **sıralama** ve bildirim (toast) mesajları.

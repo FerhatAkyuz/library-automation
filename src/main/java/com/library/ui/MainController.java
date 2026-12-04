@@ -46,6 +46,8 @@ public final class MainController {
     @FXML
     private ToggleButton usersNav;
     @FXML
+    private ToggleButton reportsNav;
+    @FXML
     private MenuButton userMenu;
     @FXML
     private StackPane contentHost;
@@ -68,6 +70,7 @@ public final class MainController {
         setVisible(loansNav, staff);
         setVisible(membersNav, staff);
         setVisible(usersNav, admin);
+        setVisible(reportsNav, staff);
 
         // Seçili düğmenin tekrar tıklanıp seçimin kalkmasını engeller.
         navGroup.selectedToggleProperty().addListener((observable, previous, current) -> {
@@ -88,13 +91,14 @@ public final class MainController {
         });
     }
 
-    /** Klavye kısayolları: Ctrl+1..5 ekran değiştirir, F5 yeniler, Ctrl+F aramaya odaklanır. */
+    /** Klavye kısayolları: Ctrl+1..6 ekran değiştirir, F5 yeniler, Ctrl+F aramaya odaklanır. */
     private void registerShortcuts(javafx.scene.Scene scene) {
         bind(scene, KeyCode.DIGIT1, dashboardNav, this::onShowDashboard);
         bind(scene, KeyCode.DIGIT2, catalogNav, this::onShowCatalog);
         bind(scene, KeyCode.DIGIT3, loansNav, this::onShowLoans);
         bind(scene, KeyCode.DIGIT4, membersNav, this::onShowMembers);
         bind(scene, KeyCode.DIGIT5, usersNav, this::onShowUsers);
+        bind(scene, KeyCode.DIGIT6, reportsNav, this::onShowReports);
         idleMonitor = new IdleMonitor(scene, IDLE_TIMEOUT, () -> {
             logout();
             javafx.application.Platform.runLater(() ->
@@ -134,6 +138,11 @@ public final class MainController {
     }
 
     @FXML
+    private void onShowReports() {
+        show("Raporlar", "/fxml/reports.fxml");
+    }
+
+    @FXML
     private void onShowMembers() {
         show("Üyeler", "/fxml/members.fxml");
     }
@@ -155,7 +164,7 @@ public final class MainController {
                 Kütüphane Otomasyonu
 
                 Klavye kısayolları
-                Ctrl+1 … Ctrl+5   Ekranlar arasında geçiş
+                Ctrl+1 … Ctrl+6   Ekranlar arasında geçiş
                 Ctrl+F            Aramaya odaklan
                 F5                Ekranı yenile
 
@@ -164,7 +173,9 @@ public final class MainController {
 
     @FXML
     private void onChangePassword() {
-        ChangePasswordDialog.show(context);
+        if (ChangePasswordDialog.show(context)) {
+            Toast.show(contentHost.getScene(), "Şifreniz değiştirildi.");
+        }
     }
 
     @FXML

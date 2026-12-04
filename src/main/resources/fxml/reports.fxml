@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.chart.BarChart?>
+<?import javafx.scene.chart.CategoryAxis?>
+<?import javafx.scene.chart.NumberAxis?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ProgressIndicator?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Priority?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.library.ui.ReportsController" spacing="16">
+    <padding>
+        <Insets top="24" right="28" bottom="24" left="28"/>
+    </padding>
+
+    <HBox alignment="CENTER_LEFT" spacing="10">
+        <VBox spacing="2">
+            <Label text="Raporlar" styleClass="section-title"/>
+            <Label text="Aylık ödünç hareketleri ve en aktif üyeler." styleClass="page-subtitle"/>
+        </VBox>
+        <ProgressIndicator fx:id="progress" prefWidth="22" prefHeight="22" visible="false" managed="false"/>
+    </HBox>
+
+    <Label fx:id="messageLabel" styleClass="error" wrapText="true"/>
+
+    <HBox spacing="16" VBox.vgrow="ALWAYS">
+        <VBox styleClass="panel" spacing="8" HBox.hgrow="ALWAYS" prefWidth="620">
+            <padding>
+                <Insets top="16" right="16" bottom="16" left="16"/>
+            </padding>
+            <Label text="Son 6 ayda verilen ödünçler" styleClass="panel-title"/>
+            <BarChart fx:id="monthlyChart" legendVisible="false" animated="false" VBox.vgrow="ALWAYS">
+                <xAxis>
+                    <CategoryAxis/>
+                </xAxis>
+                <yAxis>
+                    <NumberAxis minorTickVisible="false" tickUnit="1"/>
+                </yAxis>
+            </BarChart>
+        </VBox>
+        <VBox styleClass="panel" spacing="10" prefWidth="320" minWidth="280">
+            <padding>
+                <Insets top="16" right="16" bottom="16" left="16"/>
+            </padding>
+            <Label text="En aktif üyeler" styleClass="panel-title"/>
+            <VBox fx:id="topMembersBox" spacing="8"/>
+        </VBox>
+    </HBox>
+</VBox>
