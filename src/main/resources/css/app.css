@@ -46,3 +46,12 @@
     -fx-font-size: 18px;
     -fx-font-weight: bold;
 }
+
+.success {
+    -fx-text-fill: #1b7a3d;
+}
+
+.section-title {
+    -fx-font-weight: bold;
+    -fx-text-fill: #1f3a5f;
+}
