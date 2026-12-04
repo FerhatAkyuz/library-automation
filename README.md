@@ -11,7 +11,8 @@ Java 21 ile yazılmış, katmanlı ve test odaklı bir kütüphane otomasyonu. N
 | 0 | İskelet, Maven, Docker Compose, yapılandırma | Tamam |
 | 1 | Domain, repository, servis ve testler | Tamam |
 | 2 | Kullanıcı, kimlik doğrulama (BCrypt), yetkilendirme | Tamam |
-| 3+ | JavaFX arayüzü, raporlar, AI özellikleri | Planlı |
+| 3 | JavaFX arayüzü: giriş, ana sayfa, katalog, üyeler, ödünç/iade, kullanıcı yönetimi | Tamam |
+| 4+ | Raporlar, dışa aktarma, ek özellikler | Planlı |
 
 ## Teknoloji
 
@@ -50,6 +51,14 @@ copy .env.example .env        # değerleri düzenleyin; .env repoya girmez
 docker compose up -d          # PostgreSQL
 mvn clean verify              # birim (Surefire) + entegrasyon (Failsafe, Testcontainers) testleri
 ```
+
+Uygulamayı başlatmak için (ilk açılışta yönetici şifresi `.env` içindeki `LIBRARY_ADMIN_PASSWORD` değerinden gelir):
+
+```powershell
+mvn javafx:run
+```
+
+İlk girişten sonra sağ üstteki kullanıcı menüsünden **Şifremi değiştir** ile şifrenizi güncelleyin.
 
 Kapsam raporu: `target/site/jacoco/index.html`
 

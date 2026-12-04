@@ -50,6 +50,15 @@ Servisler  ──► Authorizer ──► SessionContext (oturumdaki Authenticat
 - `UserServiceImpl`: son aktif yöneticiyi koruma ve kendini pasifleştirmeyi engelleme kuralları.
 - `InitialAdminInitializer`: kullanıcı tablosu boşken `LIBRARY_ADMIN_PASSWORD` ile `admin` hesabını oluşturur; oturum gerektirmez, yalnızca açılışta çağrılır.
 
+## Arayüz mimarisi (JavaFX)
+
+- `App` açılışta `AppContext`'i kurar; `Navigator` ekranları FXML'den yükler ve controller'ları `(AppContext, Navigator)` yapıcısıyla üretir (statik durum yok).
+- `MainController` kabuktur: sol kenar çubuğu (rol bazlı menü), üst başlık ve ekranların değiştiği içerik alanı. Ekranlar her seçimde yeniden yüklenir, böylece veri güncel kalır.
+- Yavaş işler (veritabanı, BCrypt) `AsyncTasks` ile arka plan thread'inde çalışır; sonuç arayüz thread'ine döner.
+- Hatalar `UiErrors` ile kullanıcıya anlaşılır metne çevrilir; beklenmeyen hatalarda ayrıntı gösterilmez.
+- Görünüm `css/app.css` içinde tek temada toplanır (renkler `.root` değişkenleridir); durum rozetleri `BadgeCell` ile çizilir.
+- Menü gizleme yalnızca kolaylıktır; asıl yetki denetimi servis katmanındadır.
+
 ## Test stratejisi
 
 Birim testleri Mockito ile (`*Test`, Surefire); entegrasyon testleri Testcontainers ile gerçek PostgreSQL üzerinde (`*IT`, Failsafe), eşzamanlı ödünç senaryosu dahil.
