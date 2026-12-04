@@ -8,6 +8,8 @@ import com.library.dto.DashboardStats;
 import com.library.security.AuthenticatedUser;
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
@@ -30,6 +32,7 @@ import java.util.Objects;
 public final class DashboardController {
 
     private final AppContext context;
+    private final Navigator navigator;
 
     @FXML
     private Label greetingLabel;
@@ -38,7 +41,9 @@ public final class DashboardController {
     @FXML
     private Label errorLabel;
     @FXML
-    private StackPane heroArt;
+    private StackPane hero;
+    @FXML
+    private ImageView heroImage;
     @FXML
     private GridPane statsGrid;
     @FXML
@@ -73,31 +78,26 @@ public final class DashboardController {
 
     public DashboardController(AppContext context, Navigator navigator) {
         this.context = Objects.requireNonNull(context, "context");
-        Objects.requireNonNull(navigator, "navigator");
+        this.navigator = Objects.requireNonNull(navigator, "navigator");
     }
 
     @FXML
     private void initialize() {
         AuthenticatedUser user = context.sessionContext().requireCurrent();
-        greetingLabel.setText("Merhaba, " + user.fullName());
-        Rectangle clip = new Rectangle();
-        clip.widthProperty().bind(heroArt.widthProperty());
-        clip.heightProperty().bind(heroArt.heightProperty());
-        heroArt.setClip(clip);
-        heroArt.setAlignment(Pos.BOTTOM_CENTER);
-        heroArt.getChildren().add(LoginIllustration.createScaled(0.3));
+        greetingLabel.setText("MERHABA, " + user.fullName().toUpperCase(java.util.Locale.forLanguageTag("tr")));
+        setUpHero();
         errorLabel.setVisible(false);
         errorLabel.setManaged(false);
 
         boolean staff = user.isStaff();
         if (!staff) {
-            subtitleLabel.setText("Katalog bölümünden kitapları inceleyebilirsiniz.");
+            subtitleLabel.setText("Bugün ne okumak istersiniz? Katalogdan kitapları inceleyebilirsiniz.");
             statsGrid.setVisible(false);
             statsGrid.setManaged(false);
             overduePanel.setVisible(false);
             overduePanel.setManaged(false);
         } else {
-            subtitleLabel.setText("Kütüphanenin bugünkü durumu");
+            subtitleLabel.setText("Kütüphanenin bugünkü durumu aşağıda; yeni bir ödünç işlemi için hazırız.");
         }
         AsyncTasks.run(() -> collect(staff), this::show, this::showError);
     }
@@ -195,6 +195,26 @@ public final class DashboardController {
         if (stats.overdueLoans() > 0) {
             overdueValue.getStyleClass().add("stat-value-danger");
         }
+    }
+
+    /** Karşılama bandı: arka plan görseli bandı kaplar (ortadan kırpılır). */
+    private void setUpHero() {
+        var stream = getClass().getResourceAsStream("/images/hero-library.jpg");
+        if (stream != null) {
+            heroImage.setImage(new Image(stream));
+            heroImage.setPreserveRatio(true);
+            heroImage.setSmooth(true);
+            heroImage.fitWidthProperty().bind(hero.widthProperty());
+        }
+        Rectangle clip = new Rectangle();
+        clip.widthProperty().bind(hero.widthProperty());
+        clip.heightProperty().bind(hero.heightProperty());
+        hero.setClip(clip);
+    }
+
+    @FXML
+    private void onExplore() {
+        navigator.openCatalog();
     }
 
     private void showError(Throwable error) {

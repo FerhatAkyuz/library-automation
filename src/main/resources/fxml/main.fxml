@@ -7,61 +7,44 @@
 <?import javafx.scene.control.MenuItem?>
 <?import javafx.scene.control.ToggleButton?>
 <?import javafx.scene.control.ToggleGroup?>
-<?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Priority?>
 <?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.StackPane?>
-<?import javafx.scene.layout.VBox?>
 
-<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
-            fx:controller="com.library.ui.MainController">
+<StackPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+           fx:controller="com.library.ui.MainController">
     <fx:define>
         <ToggleGroup fx:id="navGroup"/>
     </fx:define>
 
-    <left>
-        <VBox styleClass="sidebar" prefWidth="236" minWidth="236" spacing="4">
-            <HBox spacing="12" alignment="CENTER_LEFT">
-                <padding>
-                    <Insets left="6" bottom="8"/>
-                </padding>
-                <StackPane styleClass="logo-small">
-                    <Label text="K"/>
-                </StackPane>
-                <VBox spacing="1">
-                    <Label text="Kütüphane" styleClass="brand-title"/>
-                    <Label text="Otomasyonu" styleClass="brand-subtitle"/>
-                </VBox>
-            </HBox>
+    <StackPane fx:id="contentHost" styleClass="content"/>
 
-            <Label text="GENEL" styleClass="nav-caption"/>
-            <ToggleButton fx:id="dashboardNav" text="Ana Sayfa" toggleGroup="$navGroup"
-                          maxWidth="Infinity" styleClass="nav-button" onAction="#onShowDashboard"/>
-            <ToggleButton fx:id="catalogNav" text="Katalog" toggleGroup="$navGroup"
-                          maxWidth="Infinity" styleClass="nav-button" onAction="#onShowCatalog"/>
+    <HBox styleClass="topbar" alignment="CENTER" spacing="6" StackPane.alignment="TOP_CENTER"
+          maxHeight="76" minHeight="76" prefHeight="76">
+        <StackPane.margin>
+            <Insets top="16" right="20" left="20"/>
+        </StackPane.margin>
 
-            <Label fx:id="staffCaption" text="YÖNETİM" styleClass="nav-caption"/>
-            <ToggleButton fx:id="loansNav" text="Ödünç / İade" toggleGroup="$navGroup"
-                          maxWidth="Infinity" styleClass="nav-button" onAction="#onShowLoans"/>
-            <ToggleButton fx:id="membersNav" text="Üyeler" toggleGroup="$navGroup"
-                          maxWidth="Infinity" styleClass="nav-button" onAction="#onShowMembers"/>
-            <ToggleButton fx:id="usersNav" text="Kullanıcılar" toggleGroup="$navGroup"
-                          maxWidth="Infinity" styleClass="nav-button" onAction="#onShowUsers"/>
+        <HBox spacing="12" alignment="CENTER_LEFT" HBox.hgrow="ALWAYS" maxWidth="Infinity">
+            <StackPane styleClass="logo-small">
+                <Label text="K"/>
+            </StackPane>
+            <Label text="Kütüphane Otomasyonu" styleClass="topbar-brand"/>
+        </HBox>
 
-            <Region VBox.vgrow="ALWAYS"/>
-            <Label text="v0.5" styleClass="brand-subtitle">
-                <padding>
-                    <Insets left="14"/>
-                </padding>
-            </Label>
-        </VBox>
-    </left>
+        <ToggleButton fx:id="dashboardNav" text="Ana Sayfa" toggleGroup="$navGroup"
+                      styleClass="nav-link" onAction="#onShowDashboard"/>
+        <ToggleButton fx:id="catalogNav" text="Katalog" toggleGroup="$navGroup"
+                      styleClass="nav-link" onAction="#onShowCatalog"/>
+        <ToggleButton fx:id="loansNav" text="Ödünç / İade" toggleGroup="$navGroup"
+                      styleClass="nav-link" onAction="#onShowLoans"/>
+        <ToggleButton fx:id="membersNav" text="Üyeler" toggleGroup="$navGroup"
+                      styleClass="nav-link" onAction="#onShowMembers"/>
+        <ToggleButton fx:id="usersNav" text="Kullanıcılar" toggleGroup="$navGroup"
+                      styleClass="nav-link" onAction="#onShowUsers"/>
 
-    <top>
-        <HBox styleClass="header" alignment="CENTER_LEFT" spacing="12">
-            <Label fx:id="pageTitle" styleClass="page-title"/>
-            <Region HBox.hgrow="ALWAYS"/>
+        <HBox alignment="CENTER_RIGHT" HBox.hgrow="ALWAYS" maxWidth="Infinity">
             <MenuButton fx:id="userMenu" styleClass="user-menu">
                 <items>
                     <CheckMenuItem fx:id="darkThemeItem" text="Koyu tema" onAction="#onToggleTheme"/>
@@ -71,9 +54,5 @@
                 </items>
             </MenuButton>
         </HBox>
-    </top>
-
-    <center>
-        <StackPane fx:id="contentHost" styleClass="content"/>
-    </center>
-</BorderPane>
+    </HBox>
+</StackPane>
