@@ -79,7 +79,7 @@ public final class JdbcAuthorRepository extends AbstractJdbcRepository<Author>
         }
     }
 
-    private static Author mapRow(ResultSet rs) throws SQLException {
+    static Author mapRow(ResultSet rs) throws SQLException {
         Author author = new Author();
         mapBaseColumns(author, rs);
         author.setFullName(rs.getString("full_name"));
