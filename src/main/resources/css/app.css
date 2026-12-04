@@ -793,3 +793,108 @@
 .art-overlay {
     -fx-background-color: linear-gradient(to top, rgba(30, 27, 75, 0.88), rgba(30, 27, 75, 0.15) 55%, rgba(30, 27, 75, 0.05));
 }
+
+/* =====================================================================
+   Yüzen menü çubuğu ve tam ekran karşılama bandı
+   ===================================================================== */
+.topbar {
+    -fx-background-color: rgba(26, 22, 58, 0.72);
+    -fx-background-radius: 12;
+    -fx-border-color: rgba(255, 255, 255, 0.14);
+    -fx-border-radius: 12;
+    -fx-padding: 0 24 0 24;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.35), 24, 0, 0, 8);
+}
+
+.topbar-brand {
+    -fx-font-family: "Georgia", "Times New Roman", serif;
+    -fx-font-size: 19px;
+    -fx-text-fill: white;
+}
+
+.nav-link {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-border-color: transparent;
+    -fx-text-fill: rgba(255, 255, 255, 0.82);
+    -fx-font-size: 15px;
+    -fx-padding: 8 14 8 14;
+    -fx-cursor: hand;
+}
+
+.nav-link:hover {
+    -fx-background-color: rgba(255, 255, 255, 0.10);
+    -fx-text-fill: white;
+    -fx-background-radius: 8;
+}
+
+.nav-link:selected {
+    -fx-background-color: transparent;
+    -fx-text-fill: white;
+    -fx-underline: true;
+    -fx-font-weight: bold;
+}
+
+.topbar .user-menu {
+    -fx-background-color: transparent;
+    -fx-border-color: rgba(255, 255, 255, 0.7);
+    -fx-border-radius: 30;
+    -fx-background-radius: 30;
+    -fx-padding: 8 18 8 18;
+}
+
+.topbar .user-menu:hover,
+.topbar .user-menu:showing {
+    -fx-background-color: rgba(255, 255, 255, 0.14);
+}
+
+.topbar .user-menu .label {
+    -fx-text-fill: white;
+    -fx-font-size: 14px;
+}
+
+.topbar .user-menu .arrow {
+    -fx-background-color: white;
+}
+
+.hero-banner {
+    -fx-background-color: #1b1233;
+}
+
+.hero-overlay {
+    -fx-background-color: linear-gradient(to bottom, rgba(15, 10, 35, 0.55), rgba(15, 10, 35, 0.30) 45%, rgba(15, 10, 35, 0.78));
+}
+
+.hero-kicker {
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-text-fill: rgba(255, 255, 255, 0.85);
+}
+
+.hero-headline {
+    -fx-font-family: "Georgia", "Times New Roman", serif;
+    -fx-font-size: 68px;
+    -fx-text-fill: white;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.45), 18, 0, 0, 3);
+}
+
+.hero-sub {
+    -fx-font-size: 17px;
+    -fx-text-fill: rgba(255, 255, 255, 0.9);
+}
+
+.pill-button {
+    -fx-background-color: rgba(240, 238, 235, 0.96);
+    -fx-background-radius: 40;
+    -fx-border-color: transparent;
+    -fx-text-fill: #1f1b2e;
+    -fx-font-size: 16px;
+    -fx-font-weight: normal;
+    -fx-padding: 14 38 14 38;
+    -fx-cursor: hand;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.3), 16, 0, 0, 4);
+}
+
+.pill-button:hover {
+    -fx-background-color: white;
+}

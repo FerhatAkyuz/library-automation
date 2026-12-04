@@ -24,6 +24,7 @@ public final class Navigator {
     private final Stage stage;
     private final AppContext context;
     private boolean mainShown;
+    private Runnable catalogOpener = () -> { };
 
     public Navigator(Stage stage, AppContext context) {
         this.stage = Objects.requireNonNull(stage, "stage");
@@ -42,6 +43,16 @@ public final class Navigator {
                 UiPreferences.windowHeight(), true);
         mainShown = true;
         stage.setOnCloseRequest(event -> saveWindowSizeIfMain());
+    }
+
+    /** Ana pencere, "Kataloğu keşfet" gibi kısayolların katalog ekranını açabilmesi için kendini kaydeder. */
+    void setCatalogOpener(Runnable opener) {
+        this.catalogOpener = Objects.requireNonNull(opener, "opener");
+    }
+
+    /** Katalog ekranını açar (ana pencere açıksa). */
+    void openCatalog() {
+        catalogOpener.run();
     }
 
     /** Koyu/açık tema tercihini verilen kök düğüme uygular. */
