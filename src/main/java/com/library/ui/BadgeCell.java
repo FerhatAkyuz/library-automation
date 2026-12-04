@@ -15,27 +15,6 @@ final class BadgeCell<S> extends TableCell<S, String> {
     private static final List<String> ALL_STYLES =
             List.of("badge", "badge-success", "badge-danger", "badge-warning", "badge-info", "badge-neutral");
 
-    /**
-     * Durum metnine uygun rozet stil sınıfını döndürür.
-     *
-     * @param text tablodaki durum metni
-     * @return CSS sınıfı (örn. {@code badge-success})
-     */
-    static String styleFor(String text) {
-        if (text == null) {
-            return "badge-neutral";
-        }
-        if (text.startsWith("Gecikmiş")) {
-            return "badge-danger";
-        }
-        return switch (text) {
-            case "Aktif" -> "badge-success";
-            case "Ödünçte" -> "badge-warning";
-            case "İade edildi" -> "badge-info";
-            default -> "badge-neutral";
-        };
-    }
-
     @Override
     protected void updateItem(String item, boolean empty) {
         super.updateItem(item, empty);
@@ -45,6 +24,6 @@ final class BadgeCell<S> extends TableCell<S, String> {
             return;
         }
         setText(item);
-        getStyleClass().addAll("badge", styleFor(item));
+        getStyleClass().addAll("badge", BadgeStyles.styleFor(item));
     }
 }
