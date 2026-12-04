@@ -18,7 +18,9 @@ final class ChangePasswordDialog {
     private ChangePasswordDialog() {
     }
 
-    static void show(AppContext context) {
+    /** @return şifre değiştirildiyse {@code true} */
+    static boolean show(AppContext context) {
+        boolean[] changed = {false};
         Dialog<ButtonType> dialog = new Dialog<>();
         dialog.setTitle("Şifremi değiştir");
         dialog.setHeaderText(null);
@@ -64,9 +66,10 @@ final class ChangePasswordDialog {
             }
             dialog.setResult(saveType);
             dialog.close();
-            Dialogs.info("Şifreniz değiştirildi.");
+            changed[0] = true;
         });
         dialog.showAndWait();
+        return changed[0];
     }
 
     private static Label field(String text) {

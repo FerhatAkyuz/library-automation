@@ -66,6 +66,7 @@ public final class MembersController {
         emailColumn.setCellValueFactory(cell -> new ReadOnlyStringWrapper(cell.getValue().email()));
         phoneColumn.setCellValueFactory(cell -> new ReadOnlyStringWrapper(cell.getValue().phone()));
         typeColumn.setCellValueFactory(cell -> new ReadOnlyStringWrapper(cell.getValue().membershipType()));
+        nameColumn.setComparator(TurkishCollation.comparator());
         statusColumn.setCellValueFactory(cell -> new ReadOnlyStringWrapper(cell.getValue().statusText()));
         statusColumn.setCellFactory(column -> new BadgeCell<>());
         dateColumn.setCellValueFactory(cell -> new ReadOnlyStringWrapper(cell.getValue().registeredAt()));
