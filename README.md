@@ -10,7 +10,7 @@ Java 21 ile yazılmış, katmanlı ve test odaklı bir kütüphane otomasyonu. N
 |-----|--------|-------|
 | 0 | İskelet, Maven, Docker Compose, yapılandırma | Tamam |
 | 1 | Domain, repository, servis ve testler | Tamam |
-| 2 | Kullanıcı, kimlik doğrulama (BCrypt), yetkilendirme | Sırada |
+| 2 | Kullanıcı, kimlik doğrulama (BCrypt), yetkilendirme | Tamam |
 | 3+ | JavaFX arayüzü, raporlar, AI özellikleri | Planlı |
 
 ## Teknoloji
@@ -34,6 +34,8 @@ com.library
 - **Eşzamanlılık:** Ödünç verirken nüsha `SELECT ... FOR UPDATE` ile kilitlenir; ek olarak veritabanında kısmi benzersiz indeks (`uq_active_loan_per_copy`) güvence sağlar. Eşzamanlı ödünç senaryosu entegrasyon testiyle doğrulanır.
 - **Durum makinesi:** `BookCopy` geçişleri (AVAILABLE, LOANED, RESERVED, LOST, DAMAGED) entity içinde korunur.
 - **Zaman:** Servisler `java.time.Clock` alır; testler sabit saatle çalışır.
+- **Güvenlik:** Şifreler BCrypt ile hash'lenir (düz şifre hiçbir yerde saklanmaz). Giriş hatası kullanıcı adının varlığını belli etmez. Yetki, rol bazlı olarak **servis katmanında** denetlenir (`Authorizer`); işlemi yapan kişi (`processedBy`) çağıranın verdiği değer değil, oturumdaki kullanıcıdır. Son aktif yönetici silinemez veya pasifleştirilemez.
+- **İlk yönetici:** Şifre migration'a gömülmez; sistemde hiç kullanıcı yokken `LIBRARY_ADMIN_PASSWORD` ortam değişkeninden oluşturulur.
 - **Şema:** Flyway (`V1__init.sql`), PostgreSQL native enum'ları, `updated_at` tetikleyicisi. Gerekçeler `docs/adr` altında.
 - **Yapılandırma önceliği:** ortam değişkeni (`LIBRARY_` öneki) > `-D` > `.env` > `application.properties`.
 
