@@ -5,11 +5,14 @@
 <?import javafx.scene.layout.ColumnConstraints?>
 <?import javafx.scene.layout.GridPane?>
 <?import javafx.scene.layout.HBox?>
+<?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.VBox?>
 
-<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
-      fx:controller="com.library.ui.DashboardController" spacing="20">
+<ScrollPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.library.ui.DashboardController" fitToWidth="true" hbarPolicy="NEVER"
+            styleClass="content-scroll">
+<VBox spacing="20">
     <padding>
         <Insets top="28" right="28" bottom="28" left="28"/>
     </padding>
@@ -71,4 +74,16 @@
             <Label fx:id="overdueValue" text="–" styleClass="stat-value"/>
         </VBox>
     </GridPane>
+
+    <HBox spacing="18">
+        <VBox styleClass="panel" spacing="12" HBox.hgrow="ALWAYS" maxWidth="Infinity">
+            <Label text="Kategorilere göre kitaplar" styleClass="section-title"/>
+            <VBox fx:id="categoryBars" spacing="10"/>
+        </VBox>
+        <VBox fx:id="overduePanel" styleClass="panel" spacing="12" HBox.hgrow="ALWAYS" maxWidth="Infinity">
+            <Label text="Geciken iadeler" styleClass="section-title"/>
+            <VBox fx:id="overdueList" spacing="8"/>
+        </VBox>
+    </HBox>
 </VBox>
+</ScrollPane>
