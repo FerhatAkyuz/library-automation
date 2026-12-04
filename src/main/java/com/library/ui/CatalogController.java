@@ -112,6 +112,10 @@ public final class CatalogController {
         authorsColumn.setCellValueFactory(cell -> new ReadOnlyStringWrapper(cell.getValue().authors()));
         categoriesColumn.setCellValueFactory(cell -> new ReadOnlyStringWrapper(cell.getValue().categories()));
         publisherColumn.setCellValueFactory(cell -> new ReadOnlyStringWrapper(cell.getValue().publisher()));
+        titleColumn.setComparator(TurkishCollation.comparator());
+        authorsColumn.setComparator(TurkishCollation.comparator());
+        categoriesColumn.setComparator(TurkishCollation.comparator());
+        publisherColumn.setComparator(TurkishCollation.comparator());
         yearColumn.setCellValueFactory(cell -> new ReadOnlyStringWrapper(cell.getValue().publishYear()));
         copiesColumn.setCellValueFactory(cell -> new ReadOnlyStringWrapper(cell.getValue().copiesText()));
 

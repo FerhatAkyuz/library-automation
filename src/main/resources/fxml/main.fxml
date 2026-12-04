@@ -41,6 +41,8 @@
                       styleClass="nav-link" onAction="#onShowLoans"/>
         <ToggleButton fx:id="membersNav" text="Üyeler" toggleGroup="$navGroup"
                       styleClass="nav-link" onAction="#onShowMembers"/>
+        <ToggleButton fx:id="reportsNav" text="Raporlar" toggleGroup="$navGroup"
+                      styleClass="nav-link" onAction="#onShowReports"/>
         <ToggleButton fx:id="usersNav" text="Kullanıcılar" toggleGroup="$navGroup"
                       styleClass="nav-link" onAction="#onShowUsers"/>
 

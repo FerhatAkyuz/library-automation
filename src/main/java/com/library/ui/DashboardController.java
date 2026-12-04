@@ -43,6 +43,8 @@ public final class DashboardController {
     @FXML
     private StackPane hero;
     @FXML
+    private javafx.scene.control.Button suggestButton;
+    @FXML
     private ImageView heroImage;
     @FXML
     private GridPane statsGrid;
@@ -210,6 +212,34 @@ public final class DashboardController {
         clip.widthProperty().bind(hero.widthProperty());
         clip.heightProperty().bind(hero.heightProperty());
         hero.setClip(clip);
+    }
+
+    /** Rafta nüshası bulunan rastgele bir kitap seçip ayrıntılarını gösterir. */
+    @FXML
+    private void onSuggest() {
+        suggestButton.setDisable(true);
+        AsyncTasks.run(this::pickRandomAvailableBook, bookId -> {
+            suggestButton.setDisable(false);
+            if (bookId == null) {
+                Dialogs.info("Şu an önerecek müsait bir kitap bulunamadı.");
+            } else {
+                BookDetailDialog.show(hero.getScene().getWindow(), context, bookId);
+            }
+        }, error -> {
+            suggestButton.setDisable(false);
+            showError(error);
+        });
+    }
+
+    private Long pickRandomAvailableBook() {
+        List<Book> books = new java.util.ArrayList<>(context.bookService().listAll());
+        java.util.Collections.shuffle(books);
+        for (Book book : books.stream().limit(40).toList()) {
+            if (context.bookCopyService().countAvailable(book.getId()) > 0) {
+                return book.getId();
+            }
+        }
+        return null;
     }
 
     @FXML

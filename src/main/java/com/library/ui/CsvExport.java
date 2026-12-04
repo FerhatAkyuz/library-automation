@@ -32,7 +32,7 @@ final class CsvExport {
         }
         try {
             Files.writeString(file.toPath(), BOM + CsvWriter.toCsv(headers, rows), StandardCharsets.UTF_8);
-            Dialogs.info(rows.size() + " satır kaydedildi:\n" + file.getAbsolutePath());
+            Toast.show(owner.getScene(), rows.size() + " satır kaydedildi: " + file.getName());
         } catch (IOException e) {
             Dialogs.error("Dosya kaydedilemedi: " + e.getMessage());
         }
