@@ -292,6 +292,19 @@ public abstract class AbstractJdbcRepository<T extends BaseEntity> implements Re
         return new DataAccessException(failureMessage, e);
     }
 
+    /**
+     * Kullanıcı girdisini {@code LIKE}/{@code ILIKE} kalıbında düz metin olarak aranabilir hale
+     * getirir: {@code \}, {@code %} ve {@code _} karakterlerinin önüne {@code \} koyar. Böylece
+     * kullanıcının yazdığı "%" her şeyle eşleşmez, yalnızca "%" karakterini arar. Sorguda
+     * {@code ESCAPE '\'} ile birlikte kullanılmalıdır.
+     *
+     * @param text kullanıcının yazdığı arama metni
+     * @return kaçırılmış metin (baş ve sonuna joker eklemek çağıranın işidir)
+     */
+    protected static String escapeLike(String text) {
+        return text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_");
+    }
+
     private static <E extends AppException> E withCause(E exception, SQLException cause) {
         exception.initCause(cause);
         return exception;
