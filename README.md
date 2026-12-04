@@ -14,6 +14,15 @@ Java 21 ile yazılmış, katmanlı ve test odaklı bir kütüphane otomasyonu. N
 | 3 | JavaFX arayüzü: giriş, ana sayfa, katalog, üyeler, ödünç/iade, kullanıcı yönetimi | Tamam |
 | 4+ | Raporlar, dışa aktarma, ek özellikler | Planlı |
 
+## Öne çıkan özellikler
+
+- Rol bazlı arayüz (yönetici, kütüphaneci, üye) ve servis katmanında yetki denetimi
+- Hatalı girişlerde geçici kilit (5 deneme / 5 dakika), BCrypt şifreleme, şifre göster/gizle ve Caps Lock uyarısı
+- Anlık katalog araması (başlık, yazar, ISBN) ve kategori süzgeci; CSV dışa aktarma
+- Ana sayfa: istatistik kartları, kategori dağılımı, geciken iadeler
+- Koyu tema, pencere boyutunu hatırlama, klavye kısayolları (Ctrl+1..5, Ctrl+F, F5)
+- 15 dakika hareketsizlikte otomatik oturum kapatma
+
 ## Teknoloji
 
 Java 21, Maven, PostgreSQL 16, JDBC + HikariCP, Flyway, JUnit 5, Mockito, AssertJ, Testcontainers, JaCoCo, GitHub Actions.
