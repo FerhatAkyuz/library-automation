@@ -13,25 +13,25 @@
 <?import javafx.scene.layout.VBox?>
 
 <VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
-      fx:controller="com.library.ui.MembersController" spacing="10">
+      fx:controller="com.library.ui.MembersController" spacing="16">
     <padding>
-        <Insets top="14" right="16" bottom="14" left="16"/>
+        <Insets top="24" right="28" bottom="24" left="28"/>
     </padding>
 
     <HBox alignment="CENTER_LEFT" spacing="8">
         <TextField fx:id="searchField" promptText="Ada göre ara..." prefWidth="320" onAction="#onSearch"/>
-        <Button text="Ara" onAction="#onSearch" styleClass="primary"/>
+        <Button text="Ara" onAction="#onSearch"/>
         <Button text="Temizle" onAction="#onClearSearch"/>
         <ProgressIndicator fx:id="progress" prefWidth="20" prefHeight="20"/>
         <Region HBox.hgrow="ALWAYS"/>
-        <Button text="Yeni Üye" onAction="#onNew"/>
+        <Button text="+ Yeni Üye" styleClass="btn-primary" onAction="#onNew"/>
         <Button fx:id="editButton" text="Düzenle" onAction="#onEdit"/>
-        <Button fx:id="toggleButton" text="Pasifleştir" onAction="#onToggleActive"/>
+        <Button fx:id="toggleButton" text="Pasifleştir" styleClass="btn-danger" onAction="#onToggleActive"/>
     </HBox>
 
     <TableView fx:id="table" VBox.vgrow="ALWAYS">
         <placeholder>
-            <Label text="Kayıt bulunamadı." styleClass="muted"/>
+            <Label text="Gösterilecek kayıt yok." styleClass="muted"/>
         </placeholder>
         <columns>
             <TableColumn fx:id="memberNoColumn" text="Üye No" prefWidth="110"/>
@@ -42,6 +42,9 @@
             <TableColumn fx:id="statusColumn" text="Durum" prefWidth="80"/>
             <TableColumn fx:id="dateColumn" text="Kayıt Tarihi" prefWidth="110"/>
         </columns>
+        <columnResizePolicy>
+            <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+        </columnResizePolicy>
     </TableView>
 
     <Label fx:id="statusLabel" styleClass="muted"/>

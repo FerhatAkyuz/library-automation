@@ -65,6 +65,7 @@ public final class MembersController {
         phoneColumn.setCellValueFactory(cell -> new ReadOnlyStringWrapper(cell.getValue().phone()));
         typeColumn.setCellValueFactory(cell -> new ReadOnlyStringWrapper(cell.getValue().membershipType()));
         statusColumn.setCellValueFactory(cell -> new ReadOnlyStringWrapper(cell.getValue().statusText()));
+        statusColumn.setCellFactory(column -> new BadgeCell<>());
         dateColumn.setCellValueFactory(cell -> new ReadOnlyStringWrapper(cell.getValue().registeredAt()));
 
         editButton.disableProperty().bind(table.getSelectionModel().selectedItemProperty().isNull());
