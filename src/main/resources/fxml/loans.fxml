@@ -39,6 +39,7 @@
         <ComboBox fx:id="filterBox" prefWidth="170"/>
         <Button text="Yenile" onAction="#onRefresh"/>
         <Region HBox.hgrow="ALWAYS"/>
+        <Button text="CSV" onAction="#onExport"/>
         <Button fx:id="returnButton" text="İade Al" onAction="#onReturn"/>
         <Button fx:id="renewButton" text="Süre Uzat (+7 gün)" onAction="#onRenew"/>
     </HBox>

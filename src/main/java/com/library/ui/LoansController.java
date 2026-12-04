@@ -182,6 +182,16 @@ public final class LoansController {
     }
 
     @FXML
+    private void onExport() {
+        CsvExport.save(table.getScene().getWindow(), "oduncler",
+                List.of("Üye", "Kitap", "Barkod", "Ödünç Tarihi", "Son Teslim", "İade Tarihi", "Uzatma", "Durum"),
+                table.getItems().stream()
+                        .map(r -> List.of(r.member(), r.book(), r.barcode(), r.loanDate(), r.dueDate(),
+                                r.returnDate(), String.valueOf(r.renewCount()), r.statusText()))
+                        .toList());
+    }
+
+    @FXML
     private void onRefresh() {
         load();
     }

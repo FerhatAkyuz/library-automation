@@ -27,6 +27,7 @@
         <Button text="Temizle" onAction="#onClearSearch"/>
         <ProgressIndicator fx:id="progress" prefWidth="20" prefHeight="20"/>
         <Region HBox.hgrow="ALWAYS"/>
+        <Button text="CSV" onAction="#onExport"/>
         <Button fx:id="newButton" text="+ Yeni Kitap" styleClass="btn-primary" onAction="#onNew"/>
         <Button fx:id="editButton" text="Düzenle" onAction="#onEdit"/>
         <Button fx:id="addCopyButton" text="Nüsha Ekle" onAction="#onAddCopy"/>
