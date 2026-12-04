@@ -21,7 +21,10 @@ final class BadgeStyles {
         }
         return switch (text) {
             case "Aktif" -> "badge-success";
-            case "Ödünçte" -> "badge-warning";
+            case "Ödünçte", "Hasarlı" -> "badge-warning";
+            case "Müsait" -> "badge-success";
+            case "Rezerve" -> "badge-info";
+            case "Kayıp" -> "badge-danger";
             case "İade edildi" -> "badge-info";
             default -> "badge-neutral";
         };

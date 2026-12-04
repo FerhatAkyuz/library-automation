@@ -12,6 +12,12 @@ import com.library.security.AuthenticatedUser;
 import javafx.beans.property.ReadOnlyStringWrapper;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
+import javafx.scene.control.CheckBox;
+import javafx.scene.control.ScrollPane;
+import javafx.scene.control.ToggleButton;
+import javafx.scene.control.ToggleGroup;
+import javafx.scene.layout.FlowPane;
+import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
@@ -68,10 +74,29 @@ public final class CatalogController {
     @FXML
     private ComboBox<String> categoryBox;
     @FXML
+    private CheckBox onlyAvailableBox;
+    @FXML
+    private ToggleGroup viewGroup;
+    @FXML
+    private ToggleButton tableToggle;
+    @FXML
+    private ToggleButton cardToggle;
+    @FXML
+    private ScrollPane cardScroll;
+    @FXML
+    private FlowPane cardFlow;
+    @FXML
+    private Button moreButton;
+    @FXML
+    private Button detailButton;
+    @FXML
     private Label statusLabel;
 
     private List<BookRow> allRows = List.of();
     private boolean updatingCategories;
+    private int cardLimit = CARD_PAGE;
+
+    private static final int CARD_PAGE = 48;
     @FXML
     private ProgressIndicator progress;
 
@@ -104,14 +129,28 @@ public final class CatalogController {
         table.setRowFactory(view -> {
             TableRow<BookRow> row = new TableRow<>();
             row.setOnMouseClicked(event -> {
-                if (staff && event.getClickCount() == 2 && !row.isEmpty()) {
-                    openForm(row.getItem().id());
+                if (event.getClickCount() == 2 && !row.isEmpty()) {
+                    showDetail(row.getItem().id());
                 }
             });
             return row;
         });
         progress.setVisible(false);
         searchField.textProperty().addListener((observable, previous, current) -> applyFilter());
+        onlyAvailableBox.selectedProperty().addListener((observable, previous, current) -> applyFilter());
+        viewGroup.selectedToggleProperty().addListener((observable, previous, current) -> {
+            if (current == null && previous != null) {
+                previous.setSelected(true);
+                return;
+            }
+            boolean cards = cardToggle.isSelected();
+            table.setVisible(!cards);
+            table.setManaged(!cards);
+            cardScroll.setVisible(cards);
+            cardScroll.setManaged(cards);
+            applyFilter();
+        });
+        detailButton.disableProperty().bind(table.getSelectionModel().selectedItemProperty().isNull());
         categoryBox.getItems().setAll(CategoryFilter.ALL);
         categoryBox.setValue(CategoryFilter.ALL);
         categoryBox.valueProperty().addListener((observable, previous, current) -> {
@@ -131,6 +170,7 @@ public final class CatalogController {
     private void onClearSearch() {
         searchField.clear();
         categoryBox.setValue(CategoryFilter.ALL);
+        onlyAvailableBox.setSelected(false);
         applyFilter();
     }
 
@@ -142,6 +182,51 @@ public final class CatalogController {
                         .map(r -> List.of(r.isbn(), r.title(), r.authors(), r.categories(), r.publisher(),
                                 r.publishYear(), String.valueOf(r.available()), String.valueOf(r.total())))
                         .toList());
+    }
+
+    @FXML
+    private void onDetail() {
+        BookRow selected = table.getSelectionModel().getSelectedItem();
+        if (selected != null) {
+            showDetail(selected.id());
+        }
+    }
+
+    private void showDetail(Long bookId) {
+        BookDetailDialog.show(table.getScene().getWindow(), context, bookId);
+    }
+
+    @FXML
+    private void onMore() {
+        cardLimit += CARD_PAGE;
+        renderCards(table.getItems());
+    }
+
+    /** Kart görünümü açıkken ilk {@code cardLimit} kitabı kart olarak çizer. */
+    private void renderCards(List<BookRow> rows) {
+        if (!cardToggle.isSelected()) {
+            return;
+        }
+        cardFlow.getChildren().clear();
+        BookRow selected = table.getSelectionModel().getSelectedItem();
+        for (BookRow row : rows.stream().limit(cardLimit).toList()) {
+            Node card = BookCard.create(row);
+            if (selected != null && selected.id().equals(row.id())) {
+                card.getStyleClass().add("book-card-selected");
+            }
+            card.setOnMouseClicked(event -> {
+                table.getSelectionModel().select(row);
+                cardFlow.getChildren().forEach(node -> node.getStyleClass().remove("book-card-selected"));
+                card.getStyleClass().add("book-card-selected");
+                if (event.getClickCount() == 2) {
+                    showDetail(row.id());
+                }
+            });
+            cardFlow.getChildren().add(card);
+        }
+        boolean more = rows.size() > cardLimit;
+        moreButton.setVisible(more);
+        moreButton.setManaged(more);
     }
 
     @FXML
@@ -211,8 +296,11 @@ public final class CatalogController {
         String text = searchField.getText();
         List<BookRow> shown = allRows.stream()
                 .filter(row -> CategoryFilter.matches(row, category) && BookSearch.matches(row, text))
+                .filter(row -> !onlyAvailableBox.isSelected() || row.available() > 0)
                 .toList();
         table.setItems(FXCollections.observableArrayList(shown));
+        cardLimit = CARD_PAGE;
+        renderCards(shown);
         statusLabel.setText(shown.size() == allRows.size()
                 ? shown.size() + " kitap"
                 : shown.size() + " / " + allRows.size() + " kitap");
