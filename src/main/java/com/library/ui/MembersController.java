@@ -101,6 +101,16 @@ public final class MembersController {
     }
 
     @FXML
+    private void onExport() {
+        CsvExport.save(table.getScene().getWindow(), "uyeler",
+                List.of("Üye No", "Ad Soyad", "E-posta", "Telefon", "Üyelik", "Durum", "Kayıt Tarihi"),
+                table.getItems().stream()
+                        .map(r -> List.of(r.memberNo(), r.fullName(), r.email(), r.phone(), r.membershipType(),
+                                r.active() ? "Aktif" : "Pasif", r.registeredAt()))
+                        .toList());
+    }
+
+    @FXML
     private void onNew() {
         openForm(null);
     }
