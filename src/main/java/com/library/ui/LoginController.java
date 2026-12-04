@@ -6,7 +6,6 @@ import javafx.concurrent.Task;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
-import javafx.scene.control.PasswordField;
 import javafx.scene.control.ProgressIndicator;
 import javafx.scene.control.TextField;
 
@@ -24,7 +23,7 @@ public final class LoginController {
     @FXML
     private TextField usernameField;
     @FXML
-    private PasswordField passwordField;
+    private PasswordInput passwordField;
     @FXML
     private Button loginButton;
     @FXML
@@ -41,6 +40,7 @@ public final class LoginController {
     private void initialize() {
         showError(null);
         progress.setVisible(false);
+        passwordField.setOnAction(event -> onLogin());
     }
 
     @FXML
@@ -61,7 +61,7 @@ public final class LoginController {
             passwordField.clear();
             setBusy(false);
             showError(UiErrors.messageFor(task.getException()));
-            passwordField.requestFocus();
+            passwordField.focusField();
         });
 
         Thread worker = new Thread(task, "login-worker");

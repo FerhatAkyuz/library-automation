@@ -608,3 +608,34 @@
     -fx-text-fill: white;
     -fx-background-radius: 6;
 }
+
+/* ---------- Şifre alanı ---------- */
+.password-input .text-field,
+.password-input .password-field {
+    -fx-padding: 9 70 9 12;
+}
+
+.eye-button {
+    -fx-background-color: transparent;
+    -fx-background-radius: 6;
+    -fx-border-color: transparent;
+    -fx-text-fill: -primary;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-padding: 4 8 4 8;
+    -fx-cursor: hand;
+}
+
+.eye-button:hover,
+.eye-button:selected {
+    -fx-background-color: -primary-soft;
+}
+
+.caps-warning {
+    -fx-text-fill: -warning;
+    -fx-background-color: -warning-soft;
+    -fx-background-radius: 6;
+    -fx-padding: 4 10 4 10;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+}

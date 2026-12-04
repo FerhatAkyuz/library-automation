@@ -7,7 +7,6 @@ import javafx.scene.control.ButtonBar;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.Dialog;
 import javafx.scene.control.Label;
-import javafx.scene.control.PasswordField;
 import javafx.scene.layout.VBox;
 
 /**
@@ -28,9 +27,9 @@ final class ChangePasswordDialog {
         dialog.getDialogPane().getStylesheets().add(
                 ChangePasswordDialog.class.getResource("/css/app.css").toExternalForm());
 
-        PasswordField current = new PasswordField();
-        PasswordField next = new PasswordField();
-        PasswordField repeat = new PasswordField();
+        PasswordInput current = new PasswordInput();
+        PasswordInput next = new PasswordInput();
+        PasswordInput repeat = new PasswordInput();
         Label error = new Label();
         error.getStyleClass().add("error");
         error.setWrapText(true);
