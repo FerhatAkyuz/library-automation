@@ -134,6 +134,16 @@ public final class CatalogController {
     }
 
     @FXML
+    private void onExport() {
+        CsvExport.save(table.getScene().getWindow(), "katalog",
+                List.of("ISBN", "Başlık", "Yazarlar", "Kategoriler", "Yayınevi", "Yıl", "Müsait", "Toplam"),
+                table.getItems().stream()
+                        .map(r -> List.of(r.isbn(), r.title(), r.authors(), r.categories(), r.publisher(),
+                                r.publishYear(), String.valueOf(r.available()), String.valueOf(r.total())))
+                        .toList());
+    }
+
+    @FXML
     private void onNew() {
         openForm(null);
     }
