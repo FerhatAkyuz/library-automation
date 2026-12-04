@@ -20,7 +20,7 @@
     </padding>
 
     <HBox alignment="CENTER_LEFT" spacing="8">
-        <TextField fx:id="searchField" promptText="Başlığa göre ara..." prefWidth="320"
+        <TextField fx:id="searchField" promptText="Başlık, yazar veya ISBN ara..." prefWidth="320"
                    onAction="#onSearch"/>
         <ComboBox fx:id="categoryBox" prefWidth="220"/>
         <Button text="Ara" onAction="#onSearch"/>

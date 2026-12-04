@@ -111,6 +111,7 @@ public final class CatalogController {
             return row;
         });
         progress.setVisible(false);
+        searchField.textProperty().addListener((observable, previous, current) -> applyFilter());
         categoryBox.getItems().setAll(CategoryFilter.ALL);
         categoryBox.setValue(CategoryFilter.ALL);
         categoryBox.valueProperty().addListener((observable, previous, current) -> {
@@ -123,14 +124,14 @@ public final class CatalogController {
 
     @FXML
     private void onSearch() {
-        load();
+        applyFilter();
     }
 
     @FXML
     private void onClearSearch() {
         searchField.clear();
         categoryBox.setValue(CategoryFilter.ALL);
-        load();
+        applyFilter();
     }
 
     @FXML
@@ -183,10 +184,8 @@ public final class CatalogController {
     }
 
     private void load() {
-        String text = searchField.getText();
-        String fragment = text == null ? "" : text.strip();
         setBusy(true);
-        AsyncTasks.run(() -> loadRows(fragment), rows -> {
+        AsyncTasks.run(() -> loadRows(""), rows -> {
             allRows = rows;
             refreshCategoryOptions();
             applyFilter();
@@ -209,7 +208,10 @@ public final class CatalogController {
 
     private void applyFilter() {
         String category = categoryBox.getValue();
-        List<BookRow> shown = allRows.stream().filter(row -> CategoryFilter.matches(row, category)).toList();
+        String text = searchField.getText();
+        List<BookRow> shown = allRows.stream()
+                .filter(row -> CategoryFilter.matches(row, category) && BookSearch.matches(row, text))
+                .toList();
         table.setItems(FXCollections.observableArrayList(shown));
         statusLabel.setText(shown.size() == allRows.size()
                 ? shown.size() + " kitap"
