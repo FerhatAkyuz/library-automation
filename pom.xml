@@ -33,6 +33,7 @@
         <flyway.version>10.20.1</flyway.version>
         <slf4j.version>2.0.16</slf4j.version>
         <logback.version>1.5.8</logback.version>
+        <bcrypt.version>0.10.2</bcrypt.version>
 
         <junit.version>5.11.3</junit.version>
         <mockito.version>5.14.2</mockito.version>
@@ -91,6 +92,12 @@
             <groupId>org.postgresql</groupId>
             <artifactId>postgresql</artifactId>
             <version>${postgresql.version}</version>
+        </dependency>
+        <!-- BCrypt: şifre hash'leme (tuzlu, yavaş hash; JDK'da yerleşik karşılığı yoktur) -->
+        <dependency>
+            <groupId>at.favre.lib</groupId>
+            <artifactId>bcrypt</artifactId>
+            <version>${bcrypt.version}</version>
         </dependency>
         <!-- HikariCP: yüksek performanslı bağlantı havuzu -->
         <dependency>
