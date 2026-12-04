@@ -1,12 +1,25 @@
 package com.library.ui;
 
 import com.library.config.AppContext;
+import com.library.domain.model.Book;
+import com.library.domain.model.BookCopy;
+import com.library.domain.model.Loan;
 import com.library.dto.DashboardStats;
 import com.library.security.AuthenticatedUser;
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
 import javafx.scene.layout.GridPane;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
+import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
+import javafx.geometry.Pos;
 
+import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
+import java.util.Comparator;
+import java.util.List;
 import java.util.Objects;
 
 /**
@@ -37,6 +50,23 @@ public final class DashboardController {
     private Label activeValue;
     @FXML
     private Label overdueValue;
+    @FXML
+    private VBox categoryBars;
+    @FXML
+    private VBox overduePanel;
+    @FXML
+    private VBox overdueList;
+
+    private static final int MAX_CATEGORIES = 8;
+    private static final int MAX_OVERDUE_ROWS = 6;
+
+    /** Ana sayfa için arka planda toplanan tüm veri. */
+    private record Snapshot(DashboardStats stats, List<CategoryDistribution.Entry> categories,
+                            List<OverdueItem> overdue) {
+    }
+
+    private record OverdueItem(String member, String book, long daysLate) {
+    }
 
     public DashboardController(AppContext context, Navigator navigator) {
         this.context = Objects.requireNonNull(context, "context");
@@ -50,17 +80,103 @@ public final class DashboardController {
         errorLabel.setVisible(false);
         errorLabel.setManaged(false);
 
-        if (!user.isStaff()) {
-            subtitleLabel.setText("Katalog sekmesinden kitapları inceleyebilirsiniz.");
+        boolean staff = user.isStaff();
+        if (!staff) {
+            subtitleLabel.setText("Katalog bölümünden kitapları inceleyebilirsiniz.");
             statsGrid.setVisible(false);
             statsGrid.setManaged(false);
-            return;
+            overduePanel.setVisible(false);
+            overduePanel.setManaged(false);
+        } else {
+            subtitleLabel.setText("Kütüphanenin bugünkü durumu");
         }
-        subtitleLabel.setText("Kütüphanenin bugünkü durumu");
-        AsyncTasks.run(() -> context.dashboardService().getStats(), this::show, this::showError);
+        AsyncTasks.run(() -> collect(staff), this::show, this::showError);
     }
 
-    private void show(DashboardStats stats) {
+    private Snapshot collect(boolean staff) {
+        List<CategoryDistribution.Entry> categories =
+                CategoryDistribution.top(context.bookService().listAll(), MAX_CATEGORIES);
+        if (!staff) {
+            return new Snapshot(null, categories, List.of());
+        }
+        LocalDate today = LocalDate.now();
+        List<Loan> overdueLoans = context.loanService().listOverdue(today).stream()
+                .sorted(Comparator.comparing(Loan::getDueDate))
+                .limit(MAX_OVERDUE_ROWS)
+                .toList();
+        List<OverdueItem> items = overdueLoans.stream().map(loan -> {
+            var member = context.memberService().getById(loan.getMemberId());
+            BookCopy copy = context.bookCopyService().getById(loan.getCopyId());
+            Book book = context.bookService().getById(copy.getBookId());
+            return new OverdueItem(member.getFullName(), book.getTitle(),
+                    ChronoUnit.DAYS.between(loan.getDueDate(), today));
+        }).toList();
+        return new Snapshot(context.dashboardService().getStats(), categories, items);
+    }
+
+    private void show(Snapshot snapshot) {
+        if (snapshot.stats() != null) {
+            showStats(snapshot.stats());
+        }
+        showCategories(snapshot.categories());
+        showOverdue(snapshot.overdue());
+    }
+
+    private void showCategories(List<CategoryDistribution.Entry> entries) {
+        categoryBars.getChildren().clear();
+        if (entries.isEmpty()) {
+            Label empty = new Label("Henüz kategorili kitap yok.");
+            empty.getStyleClass().add("muted");
+            categoryBars.getChildren().add(empty);
+            return;
+        }
+        long max = entries.get(0).count();
+        for (CategoryDistribution.Entry entry : entries) {
+            Label name = new Label(entry.name());
+            name.getStyleClass().add("bar-caption");
+            Region spacer = new Region();
+            HBox.setHgrow(spacer, Priority.ALWAYS);
+            Label count = new Label(String.valueOf(entry.count()));
+            count.getStyleClass().add("bar-count");
+            HBox caption = new HBox(name, spacer, count);
+
+            Region fill = new Region();
+            fill.getStyleClass().add("bar-fill");
+            StackPane track = new StackPane(fill);
+            track.getStyleClass().add("bar-track");
+            StackPane.setAlignment(fill, Pos.CENTER_LEFT);
+            fill.maxWidthProperty().bind(track.widthProperty().multiply((double) entry.count() / max));
+            fill.prefWidthProperty().bind(track.widthProperty().multiply((double) entry.count() / max));
+            categoryBars.getChildren().add(new VBox(4, caption, track));
+        }
+    }
+
+    private void showOverdue(List<OverdueItem> items) {
+        overdueList.getChildren().clear();
+        if (items.isEmpty()) {
+            Label none = new Label("Geciken iade yok.");
+            none.getStyleClass().add("muted");
+            overdueList.getChildren().add(none);
+            return;
+        }
+        for (OverdueItem item : items) {
+            Label title = new Label(item.book());
+            title.getStyleClass().add("overdue-title");
+            title.setWrapText(true);
+            Label who = new Label(item.member());
+            who.getStyleClass().add("muted");
+            VBox text = new VBox(2, title, who);
+            HBox.setHgrow(text, Priority.ALWAYS);
+            Label days = new Label(item.daysLate() + " gün");
+            days.getStyleClass().add("overdue-days");
+            HBox row = new HBox(10, text, days);
+            row.setAlignment(Pos.CENTER_LEFT);
+            row.getStyleClass().add("overdue-row");
+            overdueList.getChildren().add(row);
+        }
+    }
+
+    private void showStats(DashboardStats stats) {
         booksValue.setText(String.valueOf(stats.books()));
         copiesValue.setText(String.valueOf(stats.copies()));
         availableValue.setText(String.valueOf(stats.availableCopies()));
