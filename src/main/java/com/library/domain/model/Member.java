@@ -1,5 +1,7 @@
 package com.library.domain.model;
 
+import com.library.domain.enums.MembershipType;
+
 import com.library.domain.exception.ValidationException;
 import com.library.util.Validation;
 

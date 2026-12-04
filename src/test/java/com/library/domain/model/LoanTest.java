@@ -1,5 +1,7 @@
 package com.library.domain.model;
 
+import com.library.domain.enums.LoanStatus;
+
 import com.library.domain.exception.BusinessRuleException;
 import com.library.domain.exception.ValidationException;
 import org.junit.jupiter.api.Test;
