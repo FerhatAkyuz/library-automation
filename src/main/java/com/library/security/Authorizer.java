@@ -40,6 +40,14 @@ public final class Authorizer {
     }
 
     /**
+     * @return oturumdaki kullanıcı (herhangi bir rol); katalog arama gibi herkese açık okumalar için
+     * @throws AuthenticationException oturum yoksa
+     */
+    public AuthenticatedUser requireAuthenticated() {
+        return sessionContext.requireCurrent();
+    }
+
+    /**
      * @return oturumdaki kullanıcı (ADMIN veya LIBRARIAN)
      */
     public AuthenticatedUser requireStaff() {
