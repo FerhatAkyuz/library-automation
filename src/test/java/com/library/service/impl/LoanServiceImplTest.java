@@ -3,6 +3,9 @@ package com.library.service.impl;
 import com.library.domain.enums.CopyStatus;
 import com.library.domain.enums.LoanStatus;
 import com.library.domain.enums.MembershipType;
+import com.library.domain.enums.Role;
+import com.library.domain.exception.AuthenticationException;
+import com.library.domain.exception.AuthorizationException;
 import com.library.domain.exception.BusinessRuleException;
 import com.library.domain.exception.NotFoundException;
 import com.library.domain.model.BookCopy;
@@ -12,6 +15,9 @@ import com.library.repository.BookCopyRepository;
 import com.library.repository.LoanRepository;
 import com.library.repository.MemberRepository;
 import com.library.repository.TransactionManager;
+import com.library.security.AuthenticatedUser;
+import com.library.security.Authorizer;
+import com.library.security.SessionContext;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -50,6 +56,8 @@ class LoanServiceImplTest {
     @Mock
     private TransactionManager transactionManager;
 
+    private final SessionContext session = new SessionContext();
+
     private LoanServiceImpl service;
 
     @BeforeEach
@@ -60,7 +68,8 @@ class LoanServiceImplTest {
         });
         Clock clock = Clock.fixed(Instant.parse("2026-12-04T09:00:00Z"), ZoneOffset.UTC);
         service = new LoanServiceImpl(loanRepository, memberRepository, bookCopyRepository,
-                transactionManager, clock);
+                transactionManager, clock, new Authorizer(session));
+        session.start(new AuthenticatedUser(5L, "gorevli", "Görevli", Role.LIBRARIAN));
     }
 
     private Member activeMember(long id) {
@@ -88,14 +97,43 @@ class LoanServiceImplTest {
         when(bookCopyRepository.save(any(BookCopy.class))).thenAnswer(inv -> inv.getArgument(0));
         when(loanRepository.save(any(Loan.class))).thenAnswer(inv -> inv.getArgument(0));
 
-        Loan loan = service.borrowCopy(1L, 10L, 5L, TODAY, dueDate);
+        Loan loan = service.borrowCopy(1L, 10L, TODAY, dueDate);
 
         assertThat(loan.getMemberId()).isEqualTo(1L);
         assertThat(loan.getCopyId()).isEqualTo(10L);
         assertThat(loan.getStatus()).isEqualTo(LoanStatus.ACTIVE);
         assertThat(loan.getDueDate()).isEqualTo(dueDate);
         assertThat(copy.getStatus()).isEqualTo(CopyStatus.LOANED);
+        assertThat(loan.getProcessedBy()).isEqualTo(5L);
         verify(bookCopyRepository).save(copy);
+    }
+
+    @Test
+    void borrowCopy_asMember_isForbiddenAndTouchesNothing() {
+        session.start(new AuthenticatedUser(9L, "uye", "Üye", Role.MEMBER));
+
+        assertThatThrownBy(() -> service.borrowCopy(1L, 10L, TODAY, TODAY.plusDays(14)))
+                .isInstanceOf(AuthorizationException.class);
+        verify(memberRepository, never()).findById(any());
+        verify(loanRepository, never()).save(any());
+    }
+
+    @Test
+    void borrowCopy_withoutSession_throwsAuthenticationException() {
+        session.clear();
+
+        assertThatThrownBy(() -> service.borrowCopy(1L, 10L, TODAY, TODAY.plusDays(14)))
+                .isInstanceOf(AuthenticationException.class);
+    }
+
+    @Test
+    void returnRenewAndRead_asMember_areForbidden() {
+        session.start(new AuthenticatedUser(9L, "uye", "Üye", Role.MEMBER));
+
+        assertThatThrownBy(() -> service.returnLoan(1L, TODAY)).isInstanceOf(AuthorizationException.class);
+        assertThatThrownBy(() -> service.renewLoan(1L, TODAY)).isInstanceOf(AuthorizationException.class);
+        assertThatThrownBy(() -> service.getById(1L)).isInstanceOf(AuthorizationException.class);
+        assertThatThrownBy(() -> service.listOverdue(TODAY)).isInstanceOf(AuthorizationException.class);
     }
 
     @Test
@@ -106,7 +144,7 @@ class LoanServiceImplTest {
         when(bookCopyRepository.save(any(BookCopy.class))).thenAnswer(inv -> inv.getArgument(0));
         when(loanRepository.save(any(Loan.class))).thenAnswer(inv -> inv.getArgument(0));
 
-        Loan loan = service.borrowCopy(1L, 10L, 5L, null, TODAY.plusDays(14));
+        Loan loan = service.borrowCopy(1L, 10L, null, TODAY.plusDays(14));
 
         assertThat(loan.getLoanDate()).isEqualTo(TODAY);
     }
@@ -117,7 +155,7 @@ class LoanServiceImplTest {
         member.setActive(false);
         when(memberRepository.findById(1L)).thenReturn(Optional.of(member));
 
-        assertThatThrownBy(() -> service.borrowCopy(1L, 10L, 5L, TODAY, TODAY.plusDays(14)))
+        assertThatThrownBy(() -> service.borrowCopy(1L, 10L, TODAY, TODAY.plusDays(14)))
                 .isInstanceOf(BusinessRuleException.class);
         verify(bookCopyRepository, never()).findByIdForUpdate(any());
         verify(loanRepository, never()).save(any());
@@ -128,7 +166,7 @@ class LoanServiceImplTest {
         when(memberRepository.findById(1L)).thenReturn(Optional.of(activeMember(1L)));
         when(bookCopyRepository.findByIdForUpdate(10L)).thenReturn(Optional.empty());
 
-        assertThatThrownBy(() -> service.borrowCopy(1L, 10L, 5L, TODAY, TODAY.plusDays(14)))
+        assertThatThrownBy(() -> service.borrowCopy(1L, 10L, TODAY, TODAY.plusDays(14)))
                 .isInstanceOf(NotFoundException.class);
         verify(loanRepository, never()).save(any());
     }
@@ -139,7 +177,7 @@ class LoanServiceImplTest {
         when(bookCopyRepository.findByIdForUpdate(10L)).thenReturn(Optional.of(copy(10L, CopyStatus.AVAILABLE)));
         when(loanRepository.findActiveByCopyId(10L)).thenReturn(Optional.of(new Loan()));
 
-        assertThatThrownBy(() -> service.borrowCopy(1L, 10L, 5L, TODAY, TODAY.plusDays(14)))
+        assertThatThrownBy(() -> service.borrowCopy(1L, 10L, TODAY, TODAY.plusDays(14)))
                 .isInstanceOf(BusinessRuleException.class);
         verify(loanRepository, never()).save(any());
     }
@@ -151,7 +189,7 @@ class LoanServiceImplTest {
         when(bookCopyRepository.findByIdForUpdate(10L)).thenReturn(Optional.of(lost));
         when(loanRepository.findActiveByCopyId(10L)).thenReturn(Optional.empty());
 
-        assertThatThrownBy(() -> service.borrowCopy(1L, 10L, 5L, TODAY, TODAY.plusDays(14)))
+        assertThatThrownBy(() -> service.borrowCopy(1L, 10L, TODAY, TODAY.plusDays(14)))
                 .isInstanceOf(BusinessRuleException.class);
         verify(bookCopyRepository, never()).save(any());
         verify(loanRepository, never()).save(any());
