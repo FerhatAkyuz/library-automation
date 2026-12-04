@@ -30,10 +30,10 @@ import java.util.Optional;
  * (SQL injection koruması). Yalnızca {@code tableName} metne eklenir; bu değer alt sınıfın
  * sabitidir, kullanıcı girdisi değildir.</p>
  *
- * <p><b>Transaction notu:</b> Şu an her işlem kendi bağlantısını alır. Birden çok repository'yi
- * tek transaction'da çalıştırma ihtiyacı (ödünç verme) Faz 5'te doğacak; bağlantı edinme tek
- * noktada ({@link #execute}) olduğundan, o gün yalnızca bu metot değişecek, alt sınıflar aynı
- * kalacaktır.</p>
+ * <p><b>Transaction desteği:</b> Bağlantı edinme tek noktada ({@link #execute}) toplanmıştır.
+ * Çağıran thread'in açık bir transaction'ı varsa ({@code TransactionManager}) işler o transaction'ın
+ * bağlantısında çalışır ve bağlantı kapatılmaz; yoksa her işlem kendi bağlantısını alır ve geri
+ * verir. Alt sınıflar bu farkı bilmek zorunda değildir.</p>
  *
  * @param <T> yönetilen varlık türü
  */
@@ -180,13 +180,28 @@ public abstract class AbstractJdbcRepository<T extends BaseEntity> implements Re
      * {@link SQLException}'ı uygulama istisnasına çevirir. Uygulama istisnaları
      * ({@link AppException}) olduğu gibi yukarı geçer.
      *
+     * <p>Thread'in açık bir transaction'ı varsa iş o transaction'ın bağlantısında çalışır ve bağlantı
+     * <b>kapatılmaz</b> (transaction'ı yöneten taraf kapatır).</p>
+     *
      * @param failureMessage beklenmeyen hatada kullanılacak mesaj
      * @param work           çalıştırılacak iş
      * @param <R>            iş sonucunun türü
      * @return işin sonucu
      */
     protected final <R> R execute(String failureMessage, SqlFunction<Connection, R> work) {
+        Optional<Connection> transactional = pool.currentTransactionConnection();
+        if (transactional.isPresent()) {
+            return applyWork(transactional.get(), failureMessage, work);
+        }
         try (Connection connection = pool.getConnection()) {
+            return applyWork(connection, failureMessage, work);
+        } catch (SQLException e) {
+            throw translate(failureMessage, e);
+        }
+    }
+
+    private <R> R applyWork(Connection connection, String failureMessage, SqlFunction<Connection, R> work) {
+        try {
             return work.apply(connection);
         } catch (SQLException e) {
             throw translate(failureMessage, e);

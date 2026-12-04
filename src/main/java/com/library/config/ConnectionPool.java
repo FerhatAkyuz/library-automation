@@ -9,6 +9,7 @@ import org.slf4j.LoggerFactory;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.Objects;
+import java.util.Optional;
 import javax.sql.DataSource;
 
 /**
@@ -40,6 +41,9 @@ public final class ConnectionPool implements AutoCloseable {
     private static final int VALIDATION_TIMEOUT_SECONDS = 2;
 
     private final HikariDataSource dataSource;
+
+    /** Her thread'in (en fazla bir) açık transaction bağlantısı; havuz örneğine özgüdür. */
+    private final ThreadLocal<Connection> transactionConnection = new ThreadLocal<>();
 
     /**
      * Havuzu başlatır ve veritabanına ilk bağlantıyı dener. Veritabanına ulaşılamıyorsa
@@ -109,6 +113,107 @@ public final class ConnectionPool implements AutoCloseable {
         } catch (DataAccessException | SQLException e) {
             LOG.warn("Veritabani saglik kontrolu basarisiz: {}", e.getMessage());
             return false;
+        }
+    }
+
+    /**
+     * Çağıran thread'in açık bir transaction'ı varsa onun bağlantısını verir. Repository'ler
+     * işlerini bu bağlantıda çalıştırarak transaction'a katılır. Bu bağlantı <b>kapatılmamalıdır</b>;
+     * transaction sonunda havuza {@link #commitTransaction()} veya {@link #rollbackTransaction()}
+     * geri verir.
+     *
+     * <p>Not: {@link #getConnection()} her zaman yeni, bağımsız bir bağlantı verir; transaction'a
+     * katılım yalnızca bu metot üzerinden olur.</p>
+     *
+     * @return thread'in transaction bağlantısı; transaction yoksa boş
+     */
+    public Optional<Connection> currentTransactionConnection() {
+        return Optional.ofNullable(transactionConnection.get());
+    }
+
+    /**
+     * Çağıran thread için yeni bir transaction başlatır (otomatik commit kapatılır).
+     * Genellikle doğrudan değil, {@code TransactionManager} üzerinden kullanılır.
+     *
+     * @throws IllegalStateException thread'in zaten açık bir transaction'ı varsa
+     * @throws DataAccessException   transaction başlatılamazsa
+     */
+    public void beginTransaction() {
+        if (transactionConnection.get() != null) {
+            throw new IllegalStateException("Bu thread'de zaten açık bir transaction var.");
+        }
+        Connection connection = getConnection();
+        try {
+            connection.setAutoCommit(false);
+        } catch (SQLException e) {
+            closeQuietly(connection);
+            throw new DataAccessException("Transaction başlatılamadı.", e);
+        }
+        transactionConnection.set(connection);
+    }
+
+    /**
+     * Thread'in açık transaction'ını commit eder, bağlantıyı havuza geri verir ve transaction'ı
+     * sonlandırır. Commit başarısız olursa geri alma denenir ve {@link DataAccessException} fırlatılır.
+     *
+     * @throws IllegalStateException thread'in açık transaction'ı yoksa
+     * @throws DataAccessException   commit başarısız olursa
+     */
+    public void commitTransaction() {
+        Connection connection = transactionConnection.get();
+        if (connection == null) {
+            throw new IllegalStateException("Bu thread'de açık bir transaction yok.");
+        }
+        try {
+            connection.commit();
+        } catch (SQLException e) {
+            rollbackQuietly(connection);
+            throw new DataAccessException("Transaction commit edilemedi.", e);
+        } finally {
+            endTransaction(connection);
+        }
+    }
+
+    /**
+     * Thread'in açık transaction'ını geri alır, bağlantıyı havuza geri verir ve transaction'ı
+     * sonlandırır. Açık transaction yoksa hiçbir şey yapmaz ve hata fırlatmaz (böylece hata
+     * işleyicilerinde güvenle çağrılabilir).
+     */
+    public void rollbackTransaction() {
+        Connection connection = transactionConnection.get();
+        if (connection == null) {
+            return;
+        }
+        try {
+            rollbackQuietly(connection);
+        } finally {
+            endTransaction(connection);
+        }
+    }
+
+    private void endTransaction(Connection connection) {
+        transactionConnection.remove();
+        try {
+            connection.setAutoCommit(true);
+        } catch (SQLException e) {
+            LOG.warn("Otomatik commit geri acilamadi: {}", e.getMessage());
+        }
+        closeQuietly(connection);
+    }
+
+    private static void rollbackQuietly(Connection connection) {
+        try {
+            connection.rollback();
+        } catch (SQLException e) {
+            LOG.warn("Transaction geri alinamadi: {}", e.getMessage());
+        }
+    }
+
+    private static void closeQuietly(Connection connection) {
+        try {
+            connection.close();
+        } catch (SQLException e) {
+            LOG.warn("Baglanti kapatilamadi: {}", e.getMessage());
         }
     }
 
