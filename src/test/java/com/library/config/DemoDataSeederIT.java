@@ -2,6 +2,7 @@ package com.library.config;
 
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
@@ -34,7 +35,13 @@ class DemoDataSeederIT {
                 "SeedTestPool", 3, 1, 5_000, 0, 0, 0));
         new DatabaseMigrator(pool.getDataSource(),
                 new AppProperties(new Properties(), Map.of(), new Properties(), Map.of())).migrate();
+    }
+
+    @BeforeEach
+    void resetData() throws SQLException {
         try (Connection conn = pool.getConnection(); Statement stmt = conn.createStatement()) {
+            stmt.execute("TRUNCATE TABLE loans, book_copies, books, book_authors, book_categories, "
+                    + "authors, categories, publishers, members, users RESTART IDENTITY CASCADE");
             stmt.execute("INSERT INTO users (username, password_hash, full_name, role) "
                     + "VALUES ('admin', 'x', 'Yönetici', 'ADMIN'::role_enum)");
         }
@@ -62,6 +69,19 @@ class DemoDataSeederIT {
 
         long books = count("SELECT count(*) FROM books");
         assertThat(DemoDataSeeder.seed(pool.getDataSource())).isFalse();
+        assertThat(count("SELECT count(*) FROM books")).isEqualTo(books);
+    }
+
+    @Test
+    void seedModernClassics_addsSeriesOnce() throws SQLException {
+        DemoDataSeeder.seed(pool.getDataSource());
+
+        assertThat(DemoDataSeeder.seedModernClassics(pool.getDataSource())).isTrue();
+
+        assertThat(count("SELECT count(*) FROM book_categories bc JOIN categories c ON c.id = bc.category_id "
+                + "WHERE c.name = 'Modern Klasikler'")).isGreaterThan(150);
+        long books = count("SELECT count(*) FROM books");
+        assertThat(DemoDataSeeder.seedModernClassics(pool.getDataSource())).isFalse();
         assertThat(count("SELECT count(*) FROM books")).isEqualTo(books);
     }
 
