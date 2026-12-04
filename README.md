@@ -1,14 +1,61 @@
-﻿# Library Automation
+# Library Automation
 
-Moduler, test odakli Java Kutuphane Otomasyonu uygulamasi (Faz 1 tamamlandi, etiket: v0.1.0).
+Java 21 ile yazılmış, katmanlı ve test odaklı bir kütüphane otomasyonu. Nesne yönelimli programlama dersi projesi olarak başladı; mimari ve test kalitesi portföy ve mülakat düzeyinde tutuluyor.
 
-## Teknoloji Yigini
-- Java 21 LTS, Apache Maven (Surefire, Failsafe, JaCoCo)
-- PostgreSQL 16, Flyway, HikariCP, Testcontainers (postgres:16-alpine)
+![CI](https://github.com/FerhatAkyuz/library-automation/actions/workflows/ci.yml/badge.svg)
 
-## Faz 1 Kapsami
-- Domain modelleri (Book, Publisher, Author, Category, Book.normalizeIsbn) ve istisnalar (ValidationException, BusinessRuleException)
-- ConnectionPool ve Flyway sema gecisleri
-- AbstractJdbcRepository, JdbcPublisherRepository, JdbcAuthorRepository, JdbcCategoryRepository, JdbcBookRepository
-- Thread'e bagli transaction altyapisi (TransactionManager, JdbcTransactionManager)
-- RepositoryCheck ve birim/entegrasyon testleri
+## Durum
+
+| Faz | Kapsam | Durum |
+|-----|--------|-------|
+| 0 | İskelet, Maven, Docker Compose, yapılandırma | Tamam |
+| 1 | Domain, repository, servis ve testler | Tamam |
+| 2 | Kullanıcı, kimlik doğrulama (BCrypt), yetkilendirme | Sırada |
+| 3+ | JavaFX arayüzü, raporlar, AI özellikleri | Planlı |
+
+## Teknoloji
+
+Java 21, Maven, PostgreSQL 16, JDBC + HikariCP, Flyway, JUnit 5, Mockito, AssertJ, Testcontainers, JaCoCo, GitHub Actions.
+
+## Mimari
+
+```
+com.library
+├── domain      model, enums, exception, policy (saf Java, altyapıdan bağımsız)
+├── repository  arayüzler + jdbc/ uygulamaları (Template Method: AbstractJdbcRepository)
+├── service     iş kuralları, impl/ uygulamaları
+├── config      AppProperties, DatabaseConfig, ConnectionPool, DatabaseMigrator
+└── util        yardımcı sınıflar
+```
+
+Öne çıkan tasarım kararları:
+
+- **Transaction yönetimi:** `TransactionManager` ile thread'e bağlı bağlantı; iç içe çağrılar dıştaki transaction'a katılır, `RuntimeException` ve `Error` durumunda geri alınır.
+- **Eşzamanlılık:** Ödünç verirken nüsha `SELECT ... FOR UPDATE` ile kilitlenir; ek olarak veritabanında kısmi benzersiz indeks (`uq_active_loan_per_copy`) güvence sağlar. Eşzamanlı ödünç senaryosu entegrasyon testiyle doğrulanır.
+- **Durum makinesi:** `BookCopy` geçişleri (AVAILABLE, LOANED, RESERVED, LOST, DAMAGED) entity içinde korunur.
+- **Zaman:** Servisler `java.time.Clock` alır; testler sabit saatle çalışır.
+- **Şema:** Flyway (`V1__init.sql`), PostgreSQL native enum'ları, `updated_at` tetikleyicisi. Gerekçeler `docs/adr` altında.
+- **Yapılandırma önceliği:** ortam değişkeni (`LIBRARY_` öneki) > `-D` > `.env` > `application.properties`.
+
+Ayrıntılar: [docs/architecture.md](docs/architecture.md)
+
+## Çalıştırma
+
+Gereksinimler: JDK 21, Maven 3.9+, Docker.
+
+```powershell
+copy .env.example .env        # değerleri düzenleyin; .env repoya girmez
+docker compose up -d          # PostgreSQL
+mvn clean verify              # birim (Surefire) + entegrasyon (Failsafe, Testcontainers) testleri
+```
+
+Kapsam raporu: `target/site/jacoco/index.html`
+
+## Testler
+
+- `*Test`: birim testleri (Mockito), Surefire
+- `*IT`: PostgreSQL konteynerinde entegrasyon testleri, Failsafe. Docker yoksa atlanır.
+
+## Lisans
+
+Eğitim ve portföy amaçlıdır.
