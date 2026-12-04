@@ -60,6 +60,8 @@ mvn javafx:run
 
 İlk girişten sonra sağ üstteki kullanıcı menüsünden **Şifremi değiştir** ile şifrenizi güncelleyin.
 
+Örnek veri (gösterim için): `.env` dosyasına `LIBRARY_SEED_DEMO=true` ekleyin. Kitap tablosu **boşsa** uygulama ilk açılışta 17 kategoride ~1300 baskı, ~4600 nüsha, 64 üye ve 140 ödünç kaydı yükler (başlıklar ve yazarlar gerçek; ISBN, yayınevi, üye ve ödünçler uydurmadır). Sıfırdan başlamak için: `docker compose down -v` ardından `docker compose up -d`. Veriyi yeniden üretmek için: `python tools/generate_demo_data.py`.
+
 Kapsam raporu: `target/site/jacoco/index.html`
 
 ## Testler

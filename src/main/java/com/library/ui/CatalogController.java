@@ -13,6 +13,7 @@ import javafx.beans.property.ReadOnlyStringWrapper;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
+import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.ProgressIndicator;
 import javafx.scene.control.TableColumn;
@@ -65,7 +66,12 @@ public final class CatalogController {
     @FXML
     private Button deleteButton;
     @FXML
+    private ComboBox<String> categoryBox;
+    @FXML
     private Label statusLabel;
+
+    private List<BookRow> allRows = List.of();
+    private boolean updatingCategories;
     @FXML
     private ProgressIndicator progress;
 
@@ -105,6 +111,13 @@ public final class CatalogController {
             return row;
         });
         progress.setVisible(false);
+        categoryBox.getItems().setAll(CategoryFilter.ALL);
+        categoryBox.setValue(CategoryFilter.ALL);
+        categoryBox.valueProperty().addListener((observable, previous, current) -> {
+            if (!updatingCategories) {
+                applyFilter();
+            }
+        });
         load();
     }
 
@@ -116,6 +129,7 @@ public final class CatalogController {
     @FXML
     private void onClearSearch() {
         searchField.clear();
+        categoryBox.setValue(CategoryFilter.ALL);
         load();
     }
 
@@ -163,10 +177,33 @@ public final class CatalogController {
         String fragment = text == null ? "" : text.strip();
         setBusy(true);
         AsyncTasks.run(() -> loadRows(fragment), rows -> {
-            table.setItems(FXCollections.observableArrayList(rows));
-            statusLabel.setText(rows.size() + " kitap");
+            allRows = rows;
+            refreshCategoryOptions();
+            applyFilter();
             setBusy(false);
         }, this::fail);
+    }
+
+    /** Kategori listesini yüklenen kitaplardan yeniler; seçili kategori varsa korur. */
+    private void refreshCategoryOptions() {
+        String selected = categoryBox.getValue();
+        List<String> options = CategoryFilter.options(allRows);
+        updatingCategories = true;
+        try {
+            categoryBox.getItems().setAll(options);
+            categoryBox.setValue(options.contains(selected) ? selected : CategoryFilter.ALL);
+        } finally {
+            updatingCategories = false;
+        }
+    }
+
+    private void applyFilter() {
+        String category = categoryBox.getValue();
+        List<BookRow> shown = allRows.stream().filter(row -> CategoryFilter.matches(row, category)).toList();
+        table.setItems(FXCollections.observableArrayList(shown));
+        statusLabel.setText(shown.size() == allRows.size()
+                ? shown.size() + " kitap"
+                : shown.size() + " / " + allRows.size() + " kitap");
     }
 
     private List<BookRow> loadRows(String fragment) {
