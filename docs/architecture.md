@@ -1,6 +1,46 @@
-﻿# Mimari Genel Bakis (Faz 1)
+# Mimari Genel Bakış (Faz 1)
 
-1. Domain ve Exception katmani veritabani surucusunden bagimsizdir.
-2. ConnectionPool (HikariCP) ve Flyway baglanti ve sema surumlemesini yonetir.
-3. JdbcTransactionManager, ConnectionPool uzerinde thread basina aktif transaction baglantisi tutar; basarida commit, RuntimeException veya Error durumunda rollback yapar.
-4. AbstractJdbcRepository.execute() aktif transaction varsa ayni baglantiyi kullanir; JdbcBookRepository coktan coga iliskileri (book_authors, book_categories) esitler ve toplu okuma sorgulari calistirir.
+## Katmanlar
+
+```
+service  ──►  repository (arayüz)  ◄──  repository.jdbc (uygulama)
+   │                                          │
+   └────────►  domain  ◄──────────────────────┘
+                                   config (ConnectionPool, Flyway)
+```
+
+Bağımlılık yönü içeriye doğrudur: `domain` hiçbir katmana bağlı değildir; `service` yalnızca repository **arayüzlerini** bilir.
+
+## Domain
+
+- `BaseEntity`: kimlik, `createdAt`, `updatedAt`; eşitlik kimliğe dayanır.
+- Varlıklar: `Book`, `BookCopy`, `Author`, `Category`, `Publisher`, `Member`, `Loan`.
+- Enum'lar (`domain.enums`): `CopyStatus`, `LoanStatus`, `MembershipType`, `Role` vb. Adları PostgreSQL enum değerleriyle birebir aynıdır (`SchemaScriptTest` doğrular).
+- İstisnalar: `ValidationException`, `BusinessRuleException`, `NotFoundException`, `DataAccessException`.
+- `BookCopy` durum makinesi: AVAILABLE → LOANED → AVAILABLE; LOANED → RESERVED → LOANED; LOST ve DAMAGED ödünç verilemez.
+
+## Altyapı
+
+1. `ConnectionPool` (HikariCP) bağlantıyı, `DatabaseMigrator` (Flyway) şema sürümlemesini yönetir.
+2. `JdbcTransactionManager`, `ConnectionPool` üzerinde thread başına açık transaction bağlantısı tutar. Başarıda commit, `RuntimeException`/`Error` durumunda rollback yapar; iç içe çağrılar dıştaki transaction'a katılır.
+3. `AbstractJdbcRepository.execute()` açık transaction varsa aynı bağlantıyı kullanır, yoksa havuzdan kendi bağlantısını alır. `SQLException` çevirisi: 23505 ve 23503 → `BusinessRuleException`, diğerleri → `DataAccessException`.
+4. `JdbcBookRepository` çoktan çoğa ilişkileri (`book_authors`, `book_categories`) eşitler ve toplu okuma yapar.
+
+## Ödünç akışı (eşzamanlılık)
+
+`LoanServiceImpl.borrowCopy` tek transaction içinde:
+
+1. Üyeyi bulur, aktif olduğunu doğrular.
+2. Nüshayı `findByIdForUpdate` (`SELECT ... FOR UPDATE`) ile kilitler.
+3. Aktif ödünç var mı kontrol eder, `copy.markLoaned()` çağırır, nüshayı ve ödünç kaydını yazar.
+
+Aynı nüshaya gelen ikinci istek kilitte bekler, commit sonrası güncel durumu görüp `BusinessRuleException` ile reddedilir. Veritabanı katmanında `uq_active_loan_per_copy` kısmi benzersiz indeksi ikinci güvence sağlar. `returnLoan` aynı kilidi kullanır. Tarih varsayılanları `java.time.Clock` üzerinden alınır.
+
+## Test stratejisi
+
+Birim testleri Mockito ile (`*Test`, Surefire); entegrasyon testleri Testcontainers ile gerçek PostgreSQL üzerinde (`*IT`, Failsafe), eşzamanlı ödünç senaryosu dahil.
+
+## Bilinen sınırlar (Faz 2'de ele alınacak)
+
+- `loans.processed_by` kullanıcıya bağlıdır; `User` varlığı ve doğrulaması Faz 2'de eklenecek.
+- Yetkilendirme henüz yok; servis katmanında rol kontrolü planlı.
