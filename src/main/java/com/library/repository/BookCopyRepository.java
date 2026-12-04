@@ -57,4 +57,10 @@ public interface BookCopyRepository extends Repository<BookCopy, Long> {
      * @return kilitlenmiş nüsha veya kayıt yoksa boş {@link Optional}
      */
     Optional<BookCopy> findByIdForUpdate(Long id);
+
+    /**
+     * @param status sayılacak durum
+     * @return tüm kitaplardaki o durumdaki nüsha sayısı (kontrol paneli için)
+     */
+    long countByStatus(CopyStatus status);
 }

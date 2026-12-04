@@ -81,6 +81,21 @@ public final class JdbcBookCopyRepository extends AbstractJdbcRepository<BookCop
     }
 
     @Override
+    public long countByStatus(CopyStatus status) {
+        Objects.requireNonNull(status, "status");
+        return execute(LABEL + " sayısı okunamadı.", connection -> {
+            try (PreparedStatement ps = connection.prepareStatement(
+                    "SELECT count(*) FROM book_copies WHERE status = ?::copy_status_enum")) {
+                ps.setString(1, status.name());
+                try (ResultSet rs = ps.executeQuery()) {
+                    rs.next();
+                    return rs.getLong(1);
+                }
+            }
+        });
+    }
+
+    @Override
     public Optional<BookCopy> findByIdForUpdate(Long id) {
         Objects.requireNonNull(id, "id");
         return findOne("SELECT * FROM book_copies WHERE id = ? FOR UPDATE", ps -> ps.setLong(1, id));
