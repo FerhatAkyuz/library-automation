@@ -8,7 +8,13 @@ import java.util.List;
 
 public interface LoanService {
 
-    Loan borrowCopy(Long memberId, Long copyId, Long processedBy, LocalDate loanDate, LocalDate dueDate);
+    /**
+     * Nüshayı üyeye ödünç verir. İşlemi yapan personel, oturumdaki kullanıcıdan alınır.
+     *
+     * @throws com.library.domain.exception.AuthenticationException oturum yoksa
+     * @throws com.library.domain.exception.AuthorizationException  kullanıcı personel değilse
+     */
+    Loan borrowCopy(Long memberId, Long copyId, LocalDate loanDate, LocalDate dueDate);
 
     Loan returnLoan(Long loanId, LocalDate returnDate);
 

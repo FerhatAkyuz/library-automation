@@ -1,11 +1,16 @@
 package com.library.service.impl;
 
+import com.library.domain.enums.Role;
+import com.library.domain.exception.AuthorizationException;
 import com.library.domain.exception.BusinessRuleException;
 import com.library.domain.exception.NotFoundException;
 import com.library.domain.model.Member;
 import com.library.domain.enums.MembershipType;
 import com.library.repository.MemberRepository;
 import com.library.repository.TransactionManager;
+import com.library.security.AuthenticatedUser;
+import com.library.security.Authorizer;
+import com.library.security.SessionContext;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -31,6 +36,8 @@ class MemberServiceImplTest {
     @Mock
     private TransactionManager transactionManager;
 
+    private final SessionContext session = new SessionContext();
+
     private MemberServiceImpl service;
 
     @BeforeEach
@@ -39,7 +46,8 @@ class MemberServiceImplTest {
             Supplier<?> work = inv.getArgument(0);
             return work.get();
         });
-        service = new MemberServiceImpl(memberRepository, transactionManager);
+        service = new MemberServiceImpl(memberRepository, transactionManager, new Authorizer(session));
+        session.start(new AuthenticatedUser(5L, "gorevli", "Görevli", Role.LIBRARIAN));
     }
 
     @Test
@@ -70,5 +78,16 @@ class MemberServiceImplTest {
 
         assertThatThrownBy(() -> service.getById(99L))
                 .isInstanceOf(NotFoundException.class);
+    }
+
+    @Test
+    void allOperations_asMember_areForbidden() {
+        session.start(new AuthenticatedUser(9L, "uye", "Üye", Role.MEMBER));
+
+        assertThatThrownBy(() -> service.registerMember("M-9", "Ali Veli", null, null, MembershipType.STANDARD))
+                .isInstanceOf(AuthorizationException.class);
+        assertThatThrownBy(() -> service.getById(1L)).isInstanceOf(AuthorizationException.class);
+        assertThatThrownBy(() -> service.listAll()).isInstanceOf(AuthorizationException.class);
+        assertThatThrownBy(() -> service.setActive(1L, false)).isInstanceOf(AuthorizationException.class);
     }
 }

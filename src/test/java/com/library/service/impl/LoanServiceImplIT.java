@@ -12,6 +12,10 @@ import com.library.domain.enums.LoanStatus;
 import com.library.domain.model.Member;
 import com.library.domain.enums.MembershipType;
 import com.library.domain.enums.CopyStatus;
+import com.library.domain.enums.Role;
+import com.library.security.AuthenticatedUser;
+import com.library.security.Authorizer;
+import com.library.security.SessionContext;
 import com.library.repository.jdbc.JdbcBookCopyRepository;
 import com.library.repository.jdbc.JdbcLoanRepository;
 import com.library.repository.jdbc.JdbcMemberRepository;
@@ -58,6 +62,7 @@ class LoanServiceImplIT {
     private static JdbcLoanRepository loanRepository;
     private static JdbcBookCopyRepository bookCopyRepository;
     private static LoanService loanService;
+    private static final SessionContext SESSION = new SessionContext();
 
     @BeforeAll
     static void setUpClass() {
@@ -75,7 +80,7 @@ class LoanServiceImplIT {
         loanRepository = new JdbcLoanRepository(pool);
         bookCopyRepository = new JdbcBookCopyRepository(pool);
         JdbcTransactionManager txManager = new JdbcTransactionManager(pool);
-        loanService = new LoanServiceImpl(loanRepository, memberRepository, bookCopyRepository, txManager, Clock.systemDefaultZone());
+        loanService = new LoanServiceImpl(loanRepository, memberRepository, bookCopyRepository, txManager, Clock.systemDefaultZone(), new Authorizer(SESSION));
     }
 
     @AfterAll
@@ -102,7 +107,9 @@ class LoanServiceImplIT {
             ps.setString(1, username);
             try (ResultSet rs = ps.executeQuery()) {
                 rs.next();
-                return rs.getLong(1);
+                Long id = rs.getLong(1);
+                SESSION.start(new AuthenticatedUser(id, username, "Görevli Kullanici", Role.LIBRARIAN));
+                return id;
             }
         }
     }
@@ -153,10 +160,11 @@ class LoanServiceImplIT {
         LocalDate loanDate = LocalDate.of(2026, 11, 1);
         LocalDate dueDate = LocalDate.of(2026, 11, 15);
 
-        Loan borrowed = loanService.borrowCopy(member.getId(), copyId, userId, loanDate, dueDate);
+        Loan borrowed = loanService.borrowCopy(member.getId(), copyId, loanDate, dueDate);
         assertNotNull(borrowed.getId());
         assertEquals(LoanStatus.ACTIVE, borrowed.getStatus());
         assertEquals(CopyStatus.LOANED, copyStatus(copyId));
+        assertEquals(userId, borrowed.getProcessedBy());
 
         Loan renewed = loanService.renewLoan(borrowed.getId(), LocalDate.of(2026, 11, 25));
         assertEquals(1, renewed.getRenewCount());
@@ -178,7 +186,7 @@ class LoanServiceImplIT {
         memberRepository.save(passiveMember);
 
         assertThrows(BusinessRuleException.class, () ->
-                loanService.borrowCopy(passiveMember.getId(), copyId, userId,
+                loanService.borrowCopy(passiveMember.getId(), copyId,
                         LocalDate.of(2026, 11, 1), LocalDate.of(2026, 11, 15)));
 
         assertTrue(loanRepository.findByMemberId(passiveMember.getId()).isEmpty());
@@ -193,10 +201,10 @@ class LoanServiceImplIT {
         Member m1 = memberRepository.save(new Member("M-503", "Uye A", "a@example.com", MembershipType.STUDENT));
         Member m2 = memberRepository.save(new Member("M-504", "Uye B", "b@example.com", MembershipType.TEACHER));
 
-        loanService.borrowCopy(m1.getId(), copyId, userId, LocalDate.of(2026, 11, 1), LocalDate.of(2026, 11, 15));
+        loanService.borrowCopy(m1.getId(), copyId, LocalDate.of(2026, 11, 1), LocalDate.of(2026, 11, 15));
 
         assertThrows(BusinessRuleException.class, () ->
-                loanService.borrowCopy(m2.getId(), copyId, userId, LocalDate.of(2026, 11, 2), LocalDate.of(2026, 11, 16)));
+                loanService.borrowCopy(m2.getId(), copyId, LocalDate.of(2026, 11, 2), LocalDate.of(2026, 11, 16)));
 
         assertEquals(1, loanRepository.findByCopyId(copyId).size());
         assertEquals(CopyStatus.LOANED, copyStatus(copyId));
@@ -210,7 +218,7 @@ class LoanServiceImplIT {
         Member member = memberRepository.save(new Member("M-506", "Uye D", "d@example.com", MembershipType.STANDARD));
 
         assertThrows(BusinessRuleException.class, () ->
-                loanService.borrowCopy(member.getId(), copyId, userId,
+                loanService.borrowCopy(member.getId(), copyId,
                         LocalDate.of(2026, 11, 1), LocalDate.of(2026, 11, 15)));
 
         assertTrue(loanRepository.findByCopyId(copyId).isEmpty());
@@ -223,7 +231,7 @@ class LoanServiceImplIT {
         Member member = memberRepository.save(new Member("M-507", "Uye E", "e@example.com", MembershipType.STANDARD));
 
         assertThrows(NotFoundException.class, () ->
-                loanService.borrowCopy(member.getId(), 987654L, userId,
+                loanService.borrowCopy(member.getId(), 987654L,
                         LocalDate.of(2026, 11, 1), LocalDate.of(2026, 11, 15)));
 
         assertTrue(loanRepository.findByMemberId(member.getId()).isEmpty());
@@ -234,7 +242,7 @@ class LoanServiceImplIT {
         Long userId = insertUser("staff7");
         Long copyId = insertBookCopy("BC-5007");
         Member member = memberRepository.save(new Member("M-508", "Uye F", "f@example.com", MembershipType.STANDARD));
-        Loan loan = loanService.borrowCopy(member.getId(), copyId, userId,
+        Loan loan = loanService.borrowCopy(member.getId(), copyId,
                 LocalDate.of(2026, 11, 1), LocalDate.of(2026, 11, 15));
 
         loanService.returnLoan(loan.getId(), LocalDate.of(2026, 11, 5));
@@ -265,7 +273,7 @@ class LoanServiceImplIT {
                     ready.countDown();
                     go.await();
                     try {
-                        loanService.borrowCopy(memberId, copyId, userId,
+                        loanService.borrowCopy(memberId, copyId,
                                 LocalDate.of(2026, 11, 1), LocalDate.of(2026, 11, 15));
                         return true;
                     } catch (BusinessRuleException expected) {
@@ -298,7 +306,7 @@ class LoanServiceImplIT {
         Long copyId = insertBookCopy("BC-5004");
         Member member = memberRepository.save(new Member("M-505", "Uye C", "c@example.com", MembershipType.STANDARD));
 
-        Loan loan = loanService.borrowCopy(member.getId(), copyId, userId,
+        Loan loan = loanService.borrowCopy(member.getId(), copyId,
                 LocalDate.of(2026, 11, 1), LocalDate.of(2026, 11, 15));
 
         assertThrows(ValidationException.class, () ->
