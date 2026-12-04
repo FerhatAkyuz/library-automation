@@ -38,6 +38,21 @@ public final class JdbcUserRepository extends AbstractJdbcRepository<User> imple
     }
 
     @Override
+    public long countActiveByRole(Role role) {
+        Objects.requireNonNull(role, "role");
+        return execute(LABEL + " sayısı okunamadı.", connection -> {
+            try (PreparedStatement ps = connection.prepareStatement(
+                    "SELECT count(*) FROM users WHERE role = ?::role_enum AND active = TRUE")) {
+                ps.setString(1, role.name());
+                try (ResultSet rs = ps.executeQuery()) {
+                    rs.next();
+                    return rs.getLong(1);
+                }
+            }
+        });
+    }
+
+    @Override
     protected User insert(Connection connection, User user) throws SQLException {
         String sql = "INSERT INTO users (username, password_hash, full_name, role, active) "
                 + "VALUES (?, ?, ?, ?::role_enum, ?) RETURNING id, created_at, updated_at";
