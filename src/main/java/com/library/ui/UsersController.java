@@ -94,7 +94,7 @@ public final class UsersController {
         if (row == null) {
             return;
         }
-        Dialogs.prompt("Şifreyi sıfırla", row.username() + " için yeni şifre (en az 8 karakter, harf ve rakam):")
+        Dialogs.promptPassword("Şifreyi sıfırla", row.username() + " için yeni şifre (en az 8 karakter, harf ve rakam):")
                 .ifPresent(password -> runAction(() -> context.userService().resetPassword(row.id(), password)));
     }
 

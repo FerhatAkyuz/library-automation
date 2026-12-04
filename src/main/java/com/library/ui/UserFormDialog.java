@@ -9,7 +9,6 @@ import javafx.scene.control.ButtonType;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Dialog;
 import javafx.scene.control.Label;
-import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.VBox;
 
@@ -38,7 +37,7 @@ final class UserFormDialog {
 
         TextField username = new TextField();
         TextField fullName = new TextField();
-        PasswordField password = new PasswordField();
+        PasswordInput password = new PasswordInput();
         ComboBox<Role> role = new ComboBox<>();
         role.getItems().addAll(Role.values());
         role.setValue(Role.MEMBER);
