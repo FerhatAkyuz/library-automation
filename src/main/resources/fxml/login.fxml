@@ -8,6 +8,7 @@
 <?import javafx.scene.control.TextField?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Priority?>
+<?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
 
@@ -59,10 +60,11 @@
         </HBox>
     </VBox>
 
-    <StackPane fx:id="artPane" styleClass="login-art" prefWidth="500" minWidth="500" maxWidth="500">
-        <VBox alignment="TOP_LEFT" pickOnBounds="false" StackPane.alignment="TOP_LEFT" spacing="6">
+    <StackPane fx:id="artPane" styleClass="login-art" prefWidth="640" minWidth="640" maxWidth="640">
+        <Region styleClass="art-overlay" pickOnBounds="false"/>
+        <VBox alignment="BOTTOM_LEFT" pickOnBounds="false" StackPane.alignment="BOTTOM_LEFT" spacing="6">
             <padding>
-                <Insets top="34" left="36" right="36"/>
+                <Insets bottom="40" left="40" right="40"/>
             </padding>
             <Label text="Kitaplarla dolu bir gün" styleClass="art-title"/>
             <Label text="Katalog, üye ve ödünç işlemleri tek yerde." styleClass="art-text"/>

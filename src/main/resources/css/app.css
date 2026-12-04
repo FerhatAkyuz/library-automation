@@ -788,3 +788,8 @@
 .root.dark .stat-card:hover {
     -fx-border-color: #3730a3;
 }
+
+/* Fotoğraf üzerinde okunabilirlik için alttan koyulaşan örtü */
+.art-overlay {
+    -fx-background-color: linear-gradient(to top, rgba(30, 27, 75, 0.88), rgba(30, 27, 75, 0.15) 55%, rgba(30, 27, 75, 0.05));
+}

@@ -3,6 +3,9 @@ package com.library.ui;
 import com.library.config.AppContext;
 import com.library.security.AuthenticatedUser;
 import javafx.concurrent.Task;
+import javafx.geometry.Rectangle2D;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
@@ -18,6 +21,9 @@ import java.util.Objects;
  * thread'inde çalışır; arayüz thread'i bloklanmaz.
  */
 public final class LoginController {
+
+    private static final double ART_WIDTH = 640;
+    private static final double ART_HEIGHT = 600;
 
     private final AppContext context;
     private final Navigator navigator;
@@ -47,7 +53,7 @@ public final class LoginController {
         showError(null);
         progress.setVisible(false);
         passwordField.setOnAction(event -> onLogin());
-        artPane.getChildren().add(0, LoginIllustration.create());
+        artPane.getChildren().add(0, backgroundPhoto());
         UiEffects.fadeIn(formPane, 450);
         UiEffects.fadeIn(artPane, 700);
     }
@@ -76,6 +82,24 @@ public final class LoginController {
         Thread worker = new Thread(task, "login-worker");
         worker.setDaemon(true);
         worker.start();
+    }
+
+    /** Sağ panelin arka planı: kütüphane fotoğrafı, panele sığacak biçimde ortadan kırpılır. */
+    private ImageView backgroundPhoto() {
+        ImageView view = new ImageView();
+        var stream = getClass().getResourceAsStream("/images/login-library.jpg");
+        if (stream == null) {
+            return view;
+        }
+        Image image = new Image(stream);
+        double cropWidth = image.getHeight() * ART_WIDTH / ART_HEIGHT;
+        double cropX = Math.max(0, (image.getWidth() - cropWidth) * 0.38);
+        view.setImage(image);
+        view.setViewport(new Rectangle2D(cropX, 0, Math.min(cropWidth, image.getWidth()), image.getHeight()));
+        view.setFitWidth(ART_WIDTH);
+        view.setFitHeight(ART_HEIGHT);
+        view.setSmooth(true);
+        return view;
     }
 
     private void setBusy(boolean busy) {
