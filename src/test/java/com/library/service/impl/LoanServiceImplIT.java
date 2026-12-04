@@ -11,6 +11,8 @@ import com.library.domain.model.Loan;
 import com.library.domain.enums.LoanStatus;
 import com.library.domain.model.Member;
 import com.library.domain.enums.MembershipType;
+import com.library.domain.enums.CopyStatus;
+import com.library.repository.jdbc.JdbcBookCopyRepository;
 import com.library.repository.jdbc.JdbcLoanRepository;
 import com.library.repository.jdbc.JdbcMemberRepository;
 import com.library.repository.jdbc.JdbcTransactionManager;
@@ -28,7 +30,15 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.time.Clock;
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.Callable;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 import java.util.Map;
 import java.util.Properties;
 
@@ -46,6 +56,7 @@ class LoanServiceImplIT {
     private static ConnectionPool pool;
     private static JdbcMemberRepository memberRepository;
     private static JdbcLoanRepository loanRepository;
+    private static JdbcBookCopyRepository bookCopyRepository;
     private static LoanService loanService;
 
     @BeforeAll
@@ -55,15 +66,16 @@ class LoanServiceImplIT {
                 POSTGRES.getUsername(),
                 POSTGRES.getPassword(),
                 "LoanServiceTestPool",
-                3, 1, 5_000, 0, 0, 0
+                8, 1, 10_000, 0, 0, 0
         );
         pool = new ConnectionPool(config);
         new DatabaseMigrator(pool.getDataSource(),
                 new AppProperties(new Properties(), Map.of(), new Properties(), Map.of())).migrate();
         memberRepository = new JdbcMemberRepository(pool);
         loanRepository = new JdbcLoanRepository(pool);
+        bookCopyRepository = new JdbcBookCopyRepository(pool);
         JdbcTransactionManager txManager = new JdbcTransactionManager(pool);
-        loanService = new LoanServiceImpl(loanRepository, memberRepository, txManager);
+        loanService = new LoanServiceImpl(loanRepository, memberRepository, bookCopyRepository, txManager, Clock.systemDefaultZone());
     }
 
     @AfterAll
@@ -118,6 +130,20 @@ class LoanServiceImplIT {
         }
     }
 
+    private CopyStatus copyStatus(Long copyId) {
+        return bookCopyRepository.findById(copyId).orElseThrow().getStatus();
+    }
+
+    private void setCopyStatus(Long copyId, String status) throws SQLException {
+        try (Connection conn = pool.getConnection();
+             PreparedStatement ps = conn.prepareStatement(
+                     "UPDATE book_copies SET status = ?::copy_status_enum WHERE id = ?")) {
+            ps.setString(1, status);
+            ps.setLong(2, copyId);
+            ps.executeUpdate();
+        }
+    }
+
     @Test
     void borrowRenewAndReturn_lifecyclePersistsInPostgres() throws SQLException {
         Long userId = insertUser("staff1");
@@ -130,6 +156,7 @@ class LoanServiceImplIT {
         Loan borrowed = loanService.borrowCopy(member.getId(), copyId, userId, loanDate, dueDate);
         assertNotNull(borrowed.getId());
         assertEquals(LoanStatus.ACTIVE, borrowed.getStatus());
+        assertEquals(CopyStatus.LOANED, copyStatus(copyId));
 
         Loan renewed = loanService.renewLoan(borrowed.getId(), LocalDate.of(2026, 11, 25));
         assertEquals(1, renewed.getRenewCount());
@@ -139,6 +166,7 @@ class LoanServiceImplIT {
         assertEquals(LoanStatus.RETURNED, returned.getStatus());
         assertEquals(LocalDate.of(2026, 11, 10), returned.getReturnDate());
         assertTrue(loanRepository.findActiveByCopyId(copyId).isEmpty());
+        assertEquals(CopyStatus.AVAILABLE, copyStatus(copyId));
     }
 
     @Test
@@ -155,6 +183,7 @@ class LoanServiceImplIT {
 
         assertTrue(loanRepository.findByMemberId(passiveMember.getId()).isEmpty());
         assertTrue(loanRepository.findActiveByCopyId(copyId).isEmpty());
+        assertEquals(CopyStatus.AVAILABLE, copyStatus(copyId));
     }
 
     @Test
@@ -170,6 +199,97 @@ class LoanServiceImplIT {
                 loanService.borrowCopy(m2.getId(), copyId, userId, LocalDate.of(2026, 11, 2), LocalDate.of(2026, 11, 16)));
 
         assertEquals(1, loanRepository.findByCopyId(copyId).size());
+        assertEquals(CopyStatus.LOANED, copyStatus(copyId));
+    }
+
+    @Test
+    void borrowCopy_rejectsUnavailableCopyAndLeavesNoLoan() throws SQLException {
+        Long userId = insertUser("staff5");
+        Long copyId = insertBookCopy("BC-5005");
+        setCopyStatus(copyId, "LOST");
+        Member member = memberRepository.save(new Member("M-506", "Uye D", "d@example.com", MembershipType.STANDARD));
+
+        assertThrows(BusinessRuleException.class, () ->
+                loanService.borrowCopy(member.getId(), copyId, userId,
+                        LocalDate.of(2026, 11, 1), LocalDate.of(2026, 11, 15)));
+
+        assertTrue(loanRepository.findByCopyId(copyId).isEmpty());
+        assertEquals(CopyStatus.LOST, copyStatus(copyId));
+    }
+
+    @Test
+    void borrowCopy_unknownCopy_throwsNotFoundAndLeavesNoLoan() throws SQLException {
+        Long userId = insertUser("staff6");
+        Member member = memberRepository.save(new Member("M-507", "Uye E", "e@example.com", MembershipType.STANDARD));
+
+        assertThrows(NotFoundException.class, () ->
+                loanService.borrowCopy(member.getId(), 987654L, userId,
+                        LocalDate.of(2026, 11, 1), LocalDate.of(2026, 11, 15)));
+
+        assertTrue(loanRepository.findByMemberId(member.getId()).isEmpty());
+    }
+
+    @Test
+    void returnLoan_twice_secondCallRejectedAndCopyStaysAvailable() throws SQLException {
+        Long userId = insertUser("staff7");
+        Long copyId = insertBookCopy("BC-5007");
+        Member member = memberRepository.save(new Member("M-508", "Uye F", "f@example.com", MembershipType.STANDARD));
+        Loan loan = loanService.borrowCopy(member.getId(), copyId, userId,
+                LocalDate.of(2026, 11, 1), LocalDate.of(2026, 11, 15));
+
+        loanService.returnLoan(loan.getId(), LocalDate.of(2026, 11, 5));
+
+        assertThrows(BusinessRuleException.class, () ->
+                loanService.returnLoan(loan.getId(), LocalDate.of(2026, 11, 6)));
+        assertEquals(CopyStatus.AVAILABLE, copyStatus(copyId));
+    }
+
+    @Test
+    void borrowCopy_concurrentRequestsForSameCopy_exactlyOneSucceeds() throws Exception {
+        int contenders = 5;
+        Long userId = insertUser("staff8");
+        Long copyId = insertBookCopy("BC-5008");
+        List<Long> memberIds = new ArrayList<>();
+        for (int i = 0; i < contenders; i++) {
+            memberIds.add(memberRepository.save(new Member("M-6" + i, "Yarisan " + i,
+                    "y" + i + "@example.com", MembershipType.STANDARD)).getId());
+        }
+
+        CountDownLatch ready = new CountDownLatch(contenders);
+        CountDownLatch go = new CountDownLatch(1);
+        ExecutorService executor = Executors.newFixedThreadPool(contenders);
+        try {
+            List<Future<Boolean>> results = new ArrayList<>();
+            for (Long memberId : memberIds) {
+                Callable<Boolean> task = () -> {
+                    ready.countDown();
+                    go.await();
+                    try {
+                        loanService.borrowCopy(memberId, copyId, userId,
+                                LocalDate.of(2026, 11, 1), LocalDate.of(2026, 11, 15));
+                        return true;
+                    } catch (BusinessRuleException expected) {
+                        return false;
+                    }
+                };
+                results.add(executor.submit(task));
+            }
+            ready.await();
+            go.countDown();
+
+            int successes = 0;
+            for (Future<Boolean> result : results) {
+                if (result.get()) {
+                    successes++;
+                }
+            }
+            assertEquals(1, successes, "Aynı nüshayı yalnızca bir istek ödünç alabilmeli");
+        } finally {
+            executor.shutdownNow();
+        }
+
+        assertEquals(1, loanRepository.findByCopyId(copyId).size());
+        assertEquals(CopyStatus.LOANED, copyStatus(copyId));
     }
 
     @Test

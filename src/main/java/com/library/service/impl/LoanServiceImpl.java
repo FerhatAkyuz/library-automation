@@ -3,38 +3,65 @@ package com.library.service.impl;
 import com.library.domain.exception.BusinessRuleException;
 import com.library.domain.exception.NotFoundException;
 import com.library.domain.exception.ValidationException;
+import com.library.domain.model.BookCopy;
 import com.library.domain.model.Loan;
 import com.library.domain.enums.LoanStatus;
 import com.library.domain.model.Member;
+import com.library.repository.BookCopyRepository;
 import com.library.repository.LoanRepository;
 import com.library.repository.MemberRepository;
 import com.library.repository.TransactionManager;
 import com.library.service.LoanService;
 
+import java.time.Clock;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Objects;
 
+/**
+ * Ödünç verme, iade ve uzatma iş kuralları.
+ *
+ * <p><b>Tutarlılık:</b> Ödünç ve iade işlemlerinde nüsha durumu ({@link BookCopy}) ile ödünç kaydı
+ * ({@link Loan}) <b>aynı transaction</b> içinde değişir. Nüsha, {@code SELECT ... FOR UPDATE} ile
+ * kilitlenir; aynı nüshaya gelen eşzamanlı istekler sırayla işlenir, ikincisi güncel durumu görüp
+ * iş kuralı hatasıyla reddedilir.</p>
+ *
+ * <p><b>Zaman:</b> "Bugün" bilgisi {@link Clock} üzerinden alınır; böylece testlerde sabit saat
+ * verilebilir.</p>
+ */
 public final class LoanServiceImpl implements LoanService {
 
     private static final String LOAN_LABEL = "Ödünç kaydı";
     private static final String MEMBER_LABEL = "Üye";
+    private static final String COPY_LABEL = "Nüsha";
 
     private final LoanRepository loanRepository;
     private final MemberRepository memberRepository;
+    private final BookCopyRepository bookCopyRepository;
     private final TransactionManager transactionManager;
+    private final Clock clock;
 
     public LoanServiceImpl(LoanRepository loanRepository,
                            MemberRepository memberRepository,
-                           TransactionManager transactionManager) {
+                           BookCopyRepository bookCopyRepository,
+                           TransactionManager transactionManager,
+                           Clock clock) {
         this.loanRepository = Objects.requireNonNull(loanRepository, "loanRepository");
         this.memberRepository = Objects.requireNonNull(memberRepository, "memberRepository");
+        this.bookCopyRepository = Objects.requireNonNull(bookCopyRepository, "bookCopyRepository");
         this.transactionManager = Objects.requireNonNull(transactionManager, "transactionManager");
+        this.clock = Objects.requireNonNull(clock, "clock");
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * <p>{@code loanDate} boş verilirse bugünün tarihi (servis saatine göre) kullanılır.</p>
+     */
     @Override
     public Loan borrowCopy(Long memberId, Long copyId, Long processedBy, LocalDate loanDate, LocalDate dueDate) {
-        Loan draft = new Loan(memberId, copyId, processedBy, loanDate, dueDate);
+        LocalDate effectiveLoanDate = loanDate != null ? loanDate : today();
+        Loan draft = new Loan(memberId, copyId, processedBy, effectiveLoanDate, dueDate);
 
         return transactionManager.inTransaction(() -> {
             Member member = memberRepository.findById(draft.getMemberId())
@@ -42,22 +69,34 @@ public final class LoanServiceImpl implements LoanService {
             if (!member.isActive()) {
                 throw new BusinessRuleException("Pasif üye ödünç alamaz: #" + member.getId());
             }
+
+            BookCopy copy = lockCopy(draft.getCopyId());
             if (loanRepository.findActiveByCopyId(draft.getCopyId()).isPresent()) {
                 throw new BusinessRuleException("Bu nüsha şu anda aktif ödünçte: #" + draft.getCopyId());
             }
+            copy.markLoaned();
+            bookCopyRepository.save(copy);
             return loanRepository.save(draft);
         });
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * <p>{@code returnDate} boş verilirse bugünün tarihi (servis saatine göre) kullanılır.</p>
+     */
     @Override
     public Loan returnLoan(Long loanId, LocalDate returnDate) {
         Objects.requireNonNull(loanId, "loanId");
-        Objects.requireNonNull(returnDate, "returnDate");
+        LocalDate effectiveReturnDate = returnDate != null ? returnDate : today();
 
         return transactionManager.inTransaction(() -> {
             Loan loan = loanRepository.findById(loanId)
                     .orElseThrow(() -> new NotFoundException(LOAN_LABEL, loanId));
-            loan.markReturned(returnDate);
+            BookCopy copy = lockCopy(loan.getCopyId());
+            loan.markReturned(effectiveReturnDate);
+            copy.markReturned();
+            bookCopyRepository.save(copy);
             return loanRepository.save(loan);
         });
     }
@@ -110,5 +149,15 @@ public final class LoanServiceImpl implements LoanService {
     public List<Loan> listOverdue(LocalDate asOfDate) {
         Objects.requireNonNull(asOfDate, "asOfDate");
         return loanRepository.findOverdue(asOfDate);
+    }
+
+    /** Nüshayı satır kilidiyle okur; yalnızca açık transaction içinde çağrılmalıdır. */
+    private BookCopy lockCopy(Long copyId) {
+        return bookCopyRepository.findByIdForUpdate(copyId)
+                .orElseThrow(() -> new NotFoundException(COPY_LABEL, copyId));
+    }
+
+    private LocalDate today() {
+        return LocalDate.now(clock);
     }
 }
