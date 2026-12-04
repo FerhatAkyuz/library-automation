@@ -66,6 +66,7 @@
                 <items>
                     <CheckMenuItem fx:id="darkThemeItem" text="Koyu tema" onAction="#onToggleTheme"/>
                     <MenuItem text="Şifremi değiştir" onAction="#onChangePassword"/>
+                    <MenuItem text="Kısayollar ve hakkında" onAction="#onAbout"/>
                     <MenuItem text="Çıkış yap" onAction="#onLogout"/>
                 </items>
             </MenuButton>

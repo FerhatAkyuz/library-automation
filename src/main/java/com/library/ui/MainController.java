@@ -6,6 +6,9 @@ import com.library.security.AuthenticatedUser;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
 import javafx.scene.control.CheckMenuItem;
+import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyCodeCombination;
+import javafx.scene.input.KeyCombination;
 import javafx.scene.control.Label;
 import javafx.scene.control.MenuButton;
 import javafx.scene.control.Toggle;
@@ -24,6 +27,10 @@ public final class MainController {
 
     private final AppContext context;
     private final Navigator navigator;
+    private static final javafx.util.Duration IDLE_TIMEOUT = javafx.util.Duration.minutes(15);
+
+    private Runnable currentView = () -> { };
+    private IdleMonitor idleMonitor;
 
     @FXML
     private ToggleGroup navGroup;
@@ -74,6 +81,41 @@ public final class MainController {
         });
         dashboardNav.setSelected(true);
         show("Ana Sayfa", "/fxml/dashboard.fxml");
+        contentHost.sceneProperty().addListener((observable, previous, scene) -> {
+            if (scene != null) {
+                registerShortcuts(scene);
+            }
+        });
+    }
+
+    /** Klavye kısayolları: Ctrl+1..5 ekran değiştirir, F5 yeniler, Ctrl+F aramaya odaklanır. */
+    private void registerShortcuts(javafx.scene.Scene scene) {
+        bind(scene, KeyCode.DIGIT1, dashboardNav, this::onShowDashboard);
+        bind(scene, KeyCode.DIGIT2, catalogNav, this::onShowCatalog);
+        bind(scene, KeyCode.DIGIT3, loansNav, this::onShowLoans);
+        bind(scene, KeyCode.DIGIT4, membersNav, this::onShowMembers);
+        bind(scene, KeyCode.DIGIT5, usersNav, this::onShowUsers);
+        idleMonitor = new IdleMonitor(scene, IDLE_TIMEOUT, () -> {
+            logout();
+            javafx.application.Platform.runLater(() ->
+                    Dialogs.info("Uzun süre işlem yapılmadığı için oturumunuz güvenlik amacıyla kapatıldı."));
+        });
+        scene.getAccelerators().put(new KeyCodeCombination(KeyCode.F5), () -> currentView.run());
+        scene.getAccelerators().put(new KeyCodeCombination(KeyCode.F, KeyCombination.CONTROL_DOWN), () -> {
+            Node search = contentHost.lookup("#searchField");
+            if (search != null) {
+                search.requestFocus();
+            }
+        });
+    }
+
+    private void bind(javafx.scene.Scene scene, KeyCode key, ToggleButton button, Runnable action) {
+        scene.getAccelerators().put(new KeyCodeCombination(key, KeyCombination.CONTROL_DOWN), () -> {
+            if (button.isManaged()) {
+                button.setSelected(true);
+                action.run();
+            }
+        });
     }
 
     @FXML
@@ -108,17 +150,39 @@ public final class MainController {
     }
 
     @FXML
+    private void onAbout() {
+        Dialogs.info("""
+                Kütüphane Otomasyonu
+
+                Klavye kısayolları
+                Ctrl+1 … Ctrl+5   Ekranlar arasında geçiş
+                Ctrl+F            Aramaya odaklan
+                F5                Ekranı yenile
+
+                Güvenlik: 15 dakika hareketsiz kalınca oturum otomatik kapanır.""");
+    }
+
+    @FXML
     private void onChangePassword() {
         ChangePasswordDialog.show(context);
     }
 
     @FXML
     private void onLogout() {
+        logout();
+    }
+
+    private void logout() {
+        if (idleMonitor != null) {
+            idleMonitor.stop();
+            idleMonitor = null;
+        }
         context.authService().logout();
         navigator.showLogin();
     }
 
     private void show(String title, String fxmlPath) {
+        currentView = () -> show(title, fxmlPath);
         pageTitle.setText(title);
         Node view = navigator.loadView(fxmlPath);
         contentHost.getChildren().setAll(view);
