@@ -24,9 +24,12 @@
         </HBox>
     </top>
     <center>
-        <TabPane tabClosingPolicy="UNAVAILABLE">
+        <TabPane fx:id="tabPane" tabClosingPolicy="UNAVAILABLE">
             <Tab text="Katalog">
                 <fx:include source="catalog.fxml"/>
+            </Tab>
+            <Tab fx:id="membersTab" text="Üyeler">
+                <fx:include source="members.fxml"/>
             </Tab>
         </TabPane>
     </center>
