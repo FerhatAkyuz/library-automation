@@ -33,7 +33,7 @@ public final class Navigator {
     /** Giriş ekranını gösterir. */
     public void showLogin() {
         saveWindowSizeIfMain();
-        show("/fxml/login.fxml", "Kütüphane Otomasyonu - Giriş", 960, 580, false);
+        show("/fxml/login.fxml", "Kütüphane Otomasyonu - Giriş", 1120, 600, false);
     }
 
     /** Ana pencereyi gösterir (oturum açıldıktan sonra). */
