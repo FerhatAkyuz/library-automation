@@ -18,6 +18,7 @@ import com.library.service.AuthorService;
 import com.library.service.BookCopyService;
 import com.library.service.BookService;
 import com.library.service.CategoryService;
+import com.library.service.DashboardService;
 import com.library.service.LoanService;
 import com.library.service.MemberService;
 import com.library.service.PublisherService;
@@ -27,6 +28,7 @@ import com.library.service.impl.AuthorServiceImpl;
 import com.library.service.impl.BookCopyServiceImpl;
 import com.library.service.impl.BookServiceImpl;
 import com.library.service.impl.CategoryServiceImpl;
+import com.library.service.impl.DashboardServiceImpl;
 import com.library.service.impl.InitialAdminInitializer;
 import com.library.service.impl.LoanServiceImpl;
 import com.library.service.impl.MemberServiceImpl;
@@ -64,6 +66,7 @@ public final class AppContext implements AutoCloseable {
     private final AuthorService authorService;
     private final CategoryService categoryService;
     private final PublisherService publisherService;
+    private final DashboardService dashboardService;
 
     private AppContext(AppProperties properties, ConnectionPool pool) {
         this.pool = pool;
@@ -93,6 +96,8 @@ public final class AppContext implements AutoCloseable {
         this.authorService = new AuthorServiceImpl(authors, books, tx, authorizer);
         this.categoryService = new CategoryServiceImpl(categories, books, tx, authorizer);
         this.publisherService = new PublisherServiceImpl(publishers, books, tx, authorizer);
+        this.dashboardService = new DashboardServiceImpl(books, copies, members, loans, authorizer,
+                Clock.systemDefaultZone());
     }
 
     /**
@@ -167,6 +172,10 @@ public final class AppContext implements AutoCloseable {
 
     public PublisherService publisherService() {
         return publisherService;
+    }
+
+    public DashboardService dashboardService() {
+        return dashboardService;
     }
 
     /** Bağlantı havuzunu kapatır. */
