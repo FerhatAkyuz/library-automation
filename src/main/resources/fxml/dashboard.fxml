@@ -7,6 +7,7 @@
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
 
 <ScrollPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
@@ -17,10 +18,13 @@
         <Insets top="28" right="28" bottom="28" left="28"/>
     </padding>
 
-    <VBox spacing="4">
-        <Label fx:id="greetingLabel" styleClass="page-title"/>
-        <Label fx:id="subtitleLabel" styleClass="page-subtitle"/>
-    </VBox>
+    <HBox styleClass="hero" alignment="CENTER_LEFT" minHeight="150" prefHeight="150" maxHeight="150">
+        <VBox spacing="6" HBox.hgrow="ALWAYS" alignment="CENTER_LEFT">
+            <Label fx:id="greetingLabel" styleClass="hero-title"/>
+            <Label fx:id="subtitleLabel" styleClass="hero-subtitle"/>
+        </VBox>
+        <StackPane fx:id="heroArt" prefWidth="230" minWidth="230" maxWidth="230" prefHeight="150" maxHeight="150"/>
+    </HBox>
 
     <Label fx:id="errorLabel" styleClass="error" wrapText="true"/>
 

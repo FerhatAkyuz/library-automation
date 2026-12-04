@@ -186,6 +186,7 @@ public final class MainController {
         pageTitle.setText(title);
         Node view = navigator.loadView(fxmlPath);
         contentHost.getChildren().setAll(view);
+        UiEffects.fadeIn(view, 220);
     }
 
     private static void setVisible(Node node, boolean visible) {
