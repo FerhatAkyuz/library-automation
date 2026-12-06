@@ -22,7 +22,7 @@ import java.util.Objects;
  */
 public final class LoginController {
 
-    private static final double ART_WIDTH = 640;
+    private static final double ART_WIDTH = 700;
     private static final double ART_HEIGHT = 600;
 
     private final AppContext context;
@@ -93,7 +93,9 @@ public final class LoginController {
         }
         Image image = new Image(stream);
         double cropWidth = image.getHeight() * ART_WIDTH / ART_HEIGHT;
-        double cropX = Math.max(0, (image.getWidth() - cropWidth) * 0.38);
+        // İkilinin (kız ve erkek) ortası görselin yaklaşık %51'inde; kırpma pencereyi buraya ortalar.
+        double focusX = image.getWidth() * 0.51;
+        double cropX = Math.min(Math.max(0, focusX - cropWidth / 2), Math.max(0, image.getWidth() - cropWidth));
         view.setImage(image);
         view.setViewport(new Rectangle2D(cropX, 0, Math.min(cropWidth, image.getWidth()), image.getHeight()));
         view.setFitWidth(ART_WIDTH);

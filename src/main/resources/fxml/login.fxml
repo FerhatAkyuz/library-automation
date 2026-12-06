@@ -60,7 +60,7 @@
         </HBox>
     </VBox>
 
-    <StackPane fx:id="artPane" styleClass="login-art" prefWidth="640" minWidth="640" maxWidth="640">
+    <StackPane fx:id="artPane" styleClass="login-art" prefWidth="700" minWidth="700" maxWidth="700">
         <Region styleClass="art-overlay" pickOnBounds="false"/>
         <VBox alignment="BOTTOM_LEFT" pickOnBounds="false" StackPane.alignment="BOTTOM_LEFT" spacing="6">
             <padding>
