@@ -28,7 +28,8 @@ class BookSearchTest {
 
         assertThat(BookSearch.matches(row, "ısparta")).isTrue();
         assertThat(BookSearch.matches(row, "IŞIK")).isTrue();
-        assertThat(BookSearch.matches(row, "inci")).isFalse();
+        assertThat(BookSearch.matches(row, "inci")).isTrue();
+        assertThat(BookSearch.matches(row, "ınci")).isFalse();
     }
 
     @Test
