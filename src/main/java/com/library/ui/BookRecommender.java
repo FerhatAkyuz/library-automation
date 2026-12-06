@@ -51,4 +51,27 @@ final class BookRecommender {
         }
         return false;
     }
+
+    /**
+     * Başlık veya yazarda metni içeren kitapları bulur; başlığı metinle başlayanlar öne gelir.
+     *
+     * @param candidates tüm kitaplar
+     * @param term       aranan metin (büyük/küçük harf ve Türkçe i/İ ayrımı gözetilmez)
+     * @param limit      en çok kaç sonuç
+     * @return eşleşen kitaplar; metin boşsa boş liste
+     */
+    static List<Candidate> search(List<Candidate> candidates, String term, int limit) {
+        String needle = term == null ? "" : term.toLowerCase(TR).strip();
+        if (needle.isEmpty()) {
+            return List.of();
+        }
+        return candidates.stream()
+                .filter(c -> c.title().toLowerCase(TR).contains(needle)
+                        || c.authors().toLowerCase(TR).contains(needle))
+                .sorted(java.util.Comparator
+                        .comparing((Candidate c) -> !c.title().toLowerCase(TR).startsWith(needle))
+                        .thenComparing(Candidate::title))
+                .limit(Math.max(0, limit))
+                .toList();
+    }
 }
