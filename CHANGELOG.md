@@ -2,7 +2,7 @@
 
 Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) esasına göredir.
 
-## [Yayınlanmamış]
+## [0.8.0]
 
 ### Eklendi
 - Komut paleti (Ctrl+K): ekran geçişi, tema, çıkış ve kitap arama.
