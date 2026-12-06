@@ -1,0 +1,69 @@
+package com.library.ui;
+
+import org.junit.jupiter.api.Test;
+
+import java.util.List;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+class ChatBotEngineTest {
+
+    private final ChatBotEngine engine = new ChatBotEngine();
+
+    @Test
+    void startShowsFourMainTopics() {
+        ChatBotEngine.Reply reply = engine.start();
+
+        assertThat(reply.options()).extracting(ChatBotEngine.Option::target)
+                .containsExactly("app", "loans", "rec", "account");
+        assertThat(reply.action()).isEqualTo(ChatBotEngine.Action.NONE);
+    }
+
+    @Test
+    void everyOptionTargetLeadsToAReply() {
+        List<String> queue = new java.util.ArrayList<>(List.of("menu"));
+        java.util.Set<String> seen = new java.util.HashSet<>();
+        while (!queue.isEmpty()) {
+            String target = queue.remove(0);
+            if (!seen.add(target)) {
+                continue;
+            }
+            ChatBotEngine.Reply reply = engine.select(target);
+            assertThat(reply.messages()).as(target).isNotEmpty();
+            reply.options().forEach(option -> queue.add(option.target()));
+        }
+        assertThat(seen).contains("rec.scifi", "loans.fine", "account.password", "app.shortcuts");
+    }
+
+    @Test
+    void genreSelectionRequestsRecommendation() {
+        ChatBotEngine.Reply reply = engine.select("rec.scifi");
+
+        assertThat(reply.action()).isEqualTo(ChatBotEngine.Action.RECOMMEND);
+        assertThat(reply.keywords()).containsExactly("bilim kurgu");
+        assertThat(engine.select("rec.any").keywords()).isEmpty();
+    }
+
+    @Test
+    void freeTextIsRoutedToTopics() {
+        assertThat(engine.ask("Bilim kurgu okumak istiyorum").keywords()).containsExactly("bilim kurgu");
+        assertThat(engine.ask("kitabı nasıl İADE ederim").messages().get(0)).contains("İade Al");
+        assertThat(engine.ask("Şifremi unuttum").messages().get(0)).contains("Şifremi değiştir");
+        assertThat(engine.ask("gecikme cezası ne kadar").messages().get(0)).contains("2,00");
+    }
+
+    @Test
+    void unknownTextFallsBackToMenu() {
+        ChatBotEngine.Reply reply = engine.ask("xyzzy");
+
+        assertThat(reply.options()).hasSize(4);
+        assertThat(reply.messages().get(0)).contains("anlayamadım");
+    }
+
+    @Test
+    void catalogActionAndUnknownTargets() {
+        assertThat(engine.select("act.catalog").action()).isEqualTo(ChatBotEngine.Action.OPEN_CATALOG);
+        assertThat(engine.select("???").options()).hasSize(4);
+        assertThat(engine.select(null).options()).hasSize(4);
+    }
+}

@@ -88,6 +88,8 @@ public final class MainController {
         });
         dashboardNav.setSelected(true);
         show("Ana Sayfa", "/fxml/dashboard.fxml");
+        ((javafx.scene.layout.StackPane) contentHost.getParent()).getChildren()
+                .add(new ChatBotView(context, navigator::openCatalog));
         contentHost.sceneProperty().addListener((observable, previous, scene) -> {
             if (scene != null) {
                 registerShortcuts(scene);
