@@ -1,5 +1,7 @@
 package com.library.ui;
 
+import javafx.animation.KeyFrame;
+import javafx.animation.Timeline;
 import javafx.beans.property.StringProperty;
 import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
@@ -11,6 +13,7 @@ import javafx.scene.control.ToggleButton;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javafx.util.Duration;
 
 /**
  * Şifre giriş bileşeni: yazılanı gizler, "Göster" düğmesiyle açığa çıkarır ve Caps Lock açıkken
@@ -22,6 +25,7 @@ public final class PasswordInput extends VBox {
     private final TextField visible = new TextField();
     private final ToggleButton toggle = new ToggleButton("Göster");
     private final Label capsWarning = new Label("Caps Lock açık");
+    private final Timeline capsPoll;
 
     public PasswordInput() {
         super(4);
@@ -49,13 +53,21 @@ public final class PasswordInput extends VBox {
 
         getChildren().addAll(field, capsWarning);
 
+        // Caps Lock tuşuna basıldığı anda işletim sistemi durumu henüz güncellenmemiş olabilir ve
+        // tuş bırakma olayı her zaman gelmez. Bu yüzden alan odaktayken durum kısa aralıklarla
+        // yeniden okunur; uyarı kilit kapanınca hemen kaybolur.
+        capsPoll = new Timeline(new KeyFrame(Duration.millis(200), event -> refreshCapsWarning()));
+        capsPoll.setCycleCount(Timeline.INDEFINITE);
+
         for (TextField input : new TextField[] {hidden, visible}) {
             input.addEventFilter(KeyEvent.KEY_PRESSED, event -> refreshCapsWarning());
             input.addEventFilter(KeyEvent.KEY_RELEASED, event -> refreshCapsWarning());
             input.focusedProperty().addListener((observable, was, now) -> {
                 if (now) {
                     refreshCapsWarning();
-                } else {
+                    capsPoll.play();
+                } else if (!hidden.isFocused() && !visible.isFocused()) {
+                    capsPoll.stop();
                     showCapsWarning(false);
                 }
             });

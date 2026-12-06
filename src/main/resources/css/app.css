@@ -1194,3 +1194,120 @@
     -fx-border-color: rgba(148, 163, 184, 0.14);
     -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.45), 24, 0, 0, 8);
 }
+
+/* =====================================================================
+   Üst menü v2: buzlu cam, yumuşak ve ferah (açık tema); koyu temada koyu cam
+   ===================================================================== */
+.topbar {
+    -fx-background-color: rgba(255, 255, 255, 0.88);
+    -fx-background-radius: 22;
+    -fx-border-color: rgba(255, 255, 255, 0.75);
+    -fx-border-radius: 22;
+    -fx-padding: 0 12 0 14;
+    -fx-effect: dropshadow(gaussian, rgba(30, 27, 75, 0.22), 34, 0, 0, 12);
+}
+
+.topbar .logo-small {
+    -fx-background-color: linear-gradient(to bottom right, #818cf8, #6d28d9);
+    -fx-background-radius: 12;
+    -fx-min-width: 38;
+    -fx-min-height: 38;
+    -fx-pref-width: 38;
+    -fx-pref-height: 38;
+    -fx-max-width: 38;
+    -fx-max-height: 38;
+    -fx-effect: dropshadow(gaussian, rgba(109, 40, 217, 0.35), 10, 0, 0, 3);
+}
+
+.topbar .logo-small .label {
+    -fx-text-fill: white;
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+}
+
+.topbar .topbar-brand {
+    -fx-font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #1e1b4b;
+}
+
+.topbar .nav-capsule {
+    -fx-background-color: #eef0fb;
+    -fx-background-radius: 16;
+    -fx-padding: 4;
+}
+
+.topbar .nav-link {
+    -fx-background-color: transparent;
+    -fx-background-radius: 12;
+    -fx-padding: 8 16 8 16;
+    -fx-font-size: 14px;
+    -fx-text-fill: #52525b;
+}
+
+.topbar .nav-link:hover {
+    -fx-background-color: rgba(99, 102, 241, 0.12);
+    -fx-text-fill: #3730a3;
+}
+
+.topbar .nav-link:selected,
+.topbar .nav-link:selected:hover {
+    -fx-background-color: linear-gradient(to bottom right, #6366f1, #7c3aed);
+    -fx-background-radius: 12;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+    -fx-effect: dropshadow(gaussian, rgba(99, 102, 241, 0.45), 12, 0, 0, 4);
+}
+
+.topbar .user-menu {
+    -fx-background-color: #eef0fb;
+    -fx-background-radius: 16;
+    -fx-border-color: transparent;
+    -fx-border-radius: 16;
+    -fx-padding: 5 14 5 6;
+}
+
+.topbar .user-menu:hover,
+.topbar .user-menu:showing {
+    -fx-background-color: #e0e3f8;
+}
+
+.topbar .user-menu .label {
+    -fx-text-fill: #1e1b4b;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+}
+
+.topbar .user-menu .arrow {
+    -fx-background-color: #6366f1;
+}
+
+.root.dark .topbar {
+    -fx-background-color: rgba(17, 24, 39, 0.88);
+    -fx-border-color: rgba(148, 163, 184, 0.18);
+}
+
+.root.dark .topbar .topbar-brand,
+.root.dark .topbar .user-menu .label {
+    -fx-text-fill: #f1f5f9;
+}
+
+.root.dark .topbar .nav-capsule,
+.root.dark .topbar .user-menu {
+    -fx-background-color: rgba(255, 255, 255, 0.07);
+}
+
+.root.dark .topbar .user-menu:hover,
+.root.dark .topbar .user-menu:showing {
+    -fx-background-color: rgba(255, 255, 255, 0.14);
+}
+
+.root.dark .topbar .nav-link {
+    -fx-text-fill: #94a3b8;
+}
+
+.root.dark .topbar .nav-link:hover {
+    -fx-background-color: rgba(255, 255, 255, 0.10);
+    -fx-text-fill: white;
+}

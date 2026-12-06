@@ -21,7 +21,7 @@
     <StackPane fx:id="contentHost" styleClass="content"/>
 
     <HBox styleClass="topbar" alignment="CENTER" spacing="6" StackPane.alignment="TOP_CENTER"
-          maxHeight="72" minHeight="72" prefHeight="72">
+          maxHeight="64" minHeight="64" prefHeight="64">
         <StackPane.margin>
             <Insets top="16" right="20" left="20"/>
         </StackPane.margin>
