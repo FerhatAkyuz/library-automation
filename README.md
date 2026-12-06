@@ -89,3 +89,4 @@ Eğitim ve portföy amaçlıdır.
 - Gecikme **ceza** hesabı, üye **ödünç geçmişi**, **barkodla hızlı iade**.
 - **Raporlar** ekranı (aylık ödünç grafiği, en aktif üyeler; Ctrl+6).
 - Panoda **"Bana Kitap Öner"** düğmesi, Türkçe alfabeye uygun **sıralama** ve bildirim (toast) mesajları.
+- Sağ altta **Kütüphane Asistanı** (sohbet botu): uygulama, iade/ödünç, hesap konularında yardım ve katalogdan tür bazlı kitap önerisi (dış servis kullanmaz).
