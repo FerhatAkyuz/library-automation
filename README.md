@@ -12,7 +12,7 @@ Java 21 ile yazılmış, katmanlı ve test odaklı bir kütüphane otomasyonu. N
 | 1 | Domain, repository, servis ve testler | Tamam |
 | 2 | Kullanıcı, kimlik doğrulama (BCrypt), yetkilendirme | Tamam |
 | 3 | JavaFX arayüzü: giriş, ana sayfa, katalog, üyeler, ödünç/iade, kullanıcı yönetimi | Tamam |
-| 4+ | Raporlar, dışa aktarma, ek özellikler | Planlı |
+| 4 | Raporlar, dışa aktarma, komut paleti, asistan, ek özellikler | Tamam |
 
 ## Öne çıkan özellikler
 
@@ -20,8 +20,17 @@ Java 21 ile yazılmış, katmanlı ve test odaklı bir kütüphane otomasyonu. N
 - Hatalı girişlerde geçici kilit (5 deneme / 5 dakika), BCrypt şifreleme, şifre göster/gizle ve Caps Lock uyarısı
 - Anlık katalog araması (başlık, yazar, ISBN) ve kategori süzgeci; CSV dışa aktarma
 - Ana sayfa: istatistik kartları, kategori dağılımı, geciken iadeler
-- Koyu tema, pencere boyutunu hatırlama, klavye kısayolları (Ctrl+1..5, Ctrl+F, F5)
+- Koyu tema, pencere boyutunu hatırlama, klavye kısayolları (Ctrl+1..6, Ctrl+K komut paleti, Ctrl+F, F5)
 - 15 dakika hareketsizlikte otomatik oturum kapatma
+
+## Hızlı başlangıç (Windows)
+
+```
+copy .env.example .env      # şifreleri düzenle, LIBRARY_SEED_DEMO=true ile demo kitapları yüklenir
+.\scripts\start.ps1         # Docker'ı kontrol eder, PostgreSQL'i başlatır, uygulamayı açar
+```
+
+Elle: `docker compose up -d`, ardından `mvn clean verify` ve `mvn javafx:run`.
 
 ## Teknoloji
 
