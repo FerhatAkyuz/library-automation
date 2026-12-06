@@ -66,13 +66,23 @@ public final class DashboardController {
     private VBox overduePanel;
     @FXML
     private VBox overdueList;
+    @FXML
+    private VBox dueSoonList;
 
     private static final int MAX_CATEGORIES = 8;
     private static final int MAX_OVERDUE_ROWS = 6;
+    private static final int DUE_SOON_DAYS = 3;
+    private static final int MAX_DUE_SOON_ROWS = 5;
+
+    /** Oturum başına bir kez gecikme bildirimi göstermek için son bildirilen kullanıcı. */
+    private static String notifiedUser;
 
     /** Ana sayfa için arka planda toplanan tüm veri. */
     private record Snapshot(DashboardStats stats, List<CategoryDistribution.Entry> categories,
-                            List<OverdueItem> overdue) {
+                            List<OverdueItem> overdue, List<DueItem> dueSoon) {
+    }
+
+    private record DueItem(String member, String book, String remaining) {
     }
 
     private record OverdueItem(String member, String book, long daysLate) {
@@ -108,7 +118,7 @@ public final class DashboardController {
         List<CategoryDistribution.Entry> categories =
                 CategoryDistribution.top(context.bookService().listAll(), MAX_CATEGORIES);
         if (!staff) {
-            return new Snapshot(null, categories, List.of());
+            return new Snapshot(null, categories, List.of(), List.of());
         }
         LocalDate today = LocalDate.now();
         List<Loan> overdueLoans = context.loanService().listOverdue(today).stream()
@@ -122,7 +132,18 @@ public final class DashboardController {
             return new OverdueItem(member.getFullName(), book.getTitle(),
                     ChronoUnit.DAYS.between(loan.getDueDate(), today));
         }).toList();
-        return new Snapshot(context.dashboardService().getStats(), categories, items);
+        List<DueItem> dueItems = DueSoon.within(
+                        context.loanService().listByStatus(com.library.domain.enums.LoanStatus.ACTIVE),
+                        today, DUE_SOON_DAYS).stream()
+                .limit(MAX_DUE_SOON_ROWS)
+                .map(loan -> {
+                    var member = context.memberService().getById(loan.getMemberId());
+                    BookCopy copy = context.bookCopyService().getById(loan.getCopyId());
+                    Book book = context.bookService().getById(copy.getBookId());
+                    return new DueItem(member.getFullName(), book.getTitle(),
+                            DueSoon.remainingText(loan.getDueDate(), today));
+                }).toList();
+        return new Snapshot(context.dashboardService().getStats(), categories, items, dueItems);
     }
 
     private void show(Snapshot snapshot) {
@@ -131,6 +152,47 @@ public final class DashboardController {
         }
         showCategories(snapshot.categories());
         showOverdue(snapshot.overdue());
+        showDueSoon(snapshot.dueSoon());
+        notifyOverdueOnce(snapshot.stats());
+    }
+
+    /** Personel girişinde, oturum başına bir kez, geciken iade sayısını kısa bir bildirimle söyler. */
+    private void notifyOverdueOnce(DashboardStats stats) {
+        if (stats == null || stats.overdueLoans() <= 0 || hero.getScene() == null) {
+            return;
+        }
+        String user = context.sessionContext().requireCurrent().username();
+        if (user.equals(notifiedUser)) {
+            return;
+        }
+        notifiedUser = user;
+        Toast.show(hero.getScene(), stats.overdueLoans() + " geciken iade var. Ana sayfadan ayrıntılara bakabilirsiniz.");
+    }
+
+    private void showDueSoon(List<DueItem> items) {
+        dueSoonList.getChildren().clear();
+        if (items.isEmpty()) {
+            Label none = new Label("Önümüzdeki " + DUE_SOON_DAYS + " gün içinde teslim edilecek kitap yok.");
+            none.getStyleClass().add("muted");
+            none.setWrapText(true);
+            dueSoonList.getChildren().add(none);
+            return;
+        }
+        for (DueItem item : items) {
+            Label title = new Label(item.book());
+            title.getStyleClass().add("overdue-title");
+            title.setWrapText(true);
+            Label who = new Label(item.member());
+            who.getStyleClass().add("muted");
+            VBox text = new VBox(2, title, who);
+            HBox.setHgrow(text, Priority.ALWAYS);
+            Label remaining = new Label(item.remaining());
+            remaining.getStyleClass().add("due-soon-days");
+            HBox row = new HBox(10, text, remaining);
+            row.setAlignment(Pos.CENTER_LEFT);
+            row.getStyleClass().add("overdue-row");
+            dueSoonList.getChildren().add(row);
+        }
     }
 
     private void showCategories(List<CategoryDistribution.Entry> entries) {

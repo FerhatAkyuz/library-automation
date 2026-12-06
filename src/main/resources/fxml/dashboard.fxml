@@ -100,6 +100,8 @@
             <VBox fx:id="overduePanel" styleClass="panel" spacing="12" HBox.hgrow="ALWAYS" maxWidth="Infinity">
                 <Label text="Geciken iadeler" styleClass="section-title"/>
                 <VBox fx:id="overdueList" spacing="8"/>
+                <Label text="Yaklaşan iadeler" styleClass="section-title"/>
+                <VBox fx:id="dueSoonList" spacing="8"/>
             </VBox>
         </HBox>
     </VBox>
