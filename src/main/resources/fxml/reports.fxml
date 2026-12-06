@@ -41,12 +41,14 @@
                 </yAxis>
             </BarChart>
         </VBox>
-        <VBox styleClass="panel" spacing="10" prefWidth="320" minWidth="280">
+        <VBox styleClass="panel" spacing="10" prefWidth="360" minWidth="300">
             <padding>
                 <Insets top="16" right="16" bottom="16" left="16"/>
             </padding>
             <Label text="En aktif üyeler" styleClass="panel-title"/>
             <VBox fx:id="topMembersBox" spacing="8"/>
+            <Label text="En çok ödünç alınan kitaplar" styleClass="panel-title"/>
+            <VBox fx:id="topBooksBox" spacing="8"/>
         </VBox>
     </HBox>
 </VBox>
