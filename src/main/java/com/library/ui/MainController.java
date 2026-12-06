@@ -64,6 +64,10 @@ public final class MainController {
         AuthenticatedUser user = context.sessionContext().requireCurrent();
         darkThemeItem.setSelected(UiPreferences.isDark());
         userMenu.setText(user.fullName() + " · " + user.role().getDisplayName());
+        javafx.scene.layout.StackPane avatar = new javafx.scene.layout.StackPane(
+                new javafx.scene.control.Label(Initials.of(user.fullName())));
+        avatar.getStyleClass().add("topbar-avatar");
+        userMenu.setGraphic(avatar);
 
         boolean staff = user.isStaff();
         boolean admin = user.role() == Role.ADMIN;

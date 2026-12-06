@@ -21,7 +21,7 @@
     <StackPane fx:id="contentHost" styleClass="content"/>
 
     <HBox styleClass="topbar" alignment="CENTER" spacing="6" StackPane.alignment="TOP_CENTER"
-          maxHeight="76" minHeight="76" prefHeight="76">
+          maxHeight="72" minHeight="72" prefHeight="72">
         <StackPane.margin>
             <Insets top="16" right="20" left="20"/>
         </StackPane.margin>
@@ -33,18 +33,20 @@
             <Label text="Kütüphane Otomasyonu" styleClass="topbar-brand"/>
         </HBox>
 
-        <ToggleButton fx:id="dashboardNav" text="Ana Sayfa" toggleGroup="$navGroup"
-                      styleClass="nav-link" onAction="#onShowDashboard"/>
-        <ToggleButton fx:id="catalogNav" text="Katalog" toggleGroup="$navGroup"
-                      styleClass="nav-link" onAction="#onShowCatalog"/>
-        <ToggleButton fx:id="loansNav" text="Ödünç / İade" toggleGroup="$navGroup"
-                      styleClass="nav-link" onAction="#onShowLoans"/>
-        <ToggleButton fx:id="membersNav" text="Üyeler" toggleGroup="$navGroup"
-                      styleClass="nav-link" onAction="#onShowMembers"/>
-        <ToggleButton fx:id="reportsNav" text="Raporlar" toggleGroup="$navGroup"
-                      styleClass="nav-link" onAction="#onShowReports"/>
-        <ToggleButton fx:id="usersNav" text="Kullanıcılar" toggleGroup="$navGroup"
-                      styleClass="nav-link" onAction="#onShowUsers"/>
+        <HBox styleClass="nav-capsule" alignment="CENTER" spacing="2">
+            <ToggleButton fx:id="dashboardNav" text="Ana Sayfa" toggleGroup="$navGroup"
+                          styleClass="nav-link" onAction="#onShowDashboard"/>
+            <ToggleButton fx:id="catalogNav" text="Katalog" toggleGroup="$navGroup"
+                          styleClass="nav-link" onAction="#onShowCatalog"/>
+            <ToggleButton fx:id="loansNav" text="Ödünç / İade" toggleGroup="$navGroup"
+                          styleClass="nav-link" onAction="#onShowLoans"/>
+            <ToggleButton fx:id="membersNav" text="Üyeler" toggleGroup="$navGroup"
+                          styleClass="nav-link" onAction="#onShowMembers"/>
+            <ToggleButton fx:id="reportsNav" text="Raporlar" toggleGroup="$navGroup"
+                          styleClass="nav-link" onAction="#onShowReports"/>
+            <ToggleButton fx:id="usersNav" text="Kullanıcılar" toggleGroup="$navGroup"
+                          styleClass="nav-link" onAction="#onShowUsers"/>
+        </HBox>
 
         <HBox alignment="CENTER_RIGHT" HBox.hgrow="ALWAYS" maxWidth="Infinity">
             <MenuButton fx:id="userMenu" styleClass="user-menu">

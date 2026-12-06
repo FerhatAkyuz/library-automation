@@ -1019,3 +1019,178 @@
     -fx-background-color: rgba(255, 255, 255, 0.22);
     -fx-border-color: white;
 }
+
+/* =====================================================================
+   Modern görünüm (v0.8): hap biçimli menü, yumuşak kartlar, ferah tablolar
+   ===================================================================== */
+.topbar {
+    -fx-background-color: linear-gradient(to right, rgba(22, 18, 52, 0.78), rgba(49, 37, 110, 0.70));
+    -fx-background-radius: 40;
+    -fx-border-color: rgba(255, 255, 255, 0.16);
+    -fx-border-radius: 40;
+    -fx-padding: 0 14 0 20;
+    -fx-effect: dropshadow(gaussian, rgba(10, 6, 40, 0.45), 30, 0, 0, 10);
+}
+
+.nav-capsule {
+    -fx-background-color: rgba(255, 255, 255, 0.09);
+    -fx-background-radius: 30;
+    -fx-padding: 5;
+}
+
+.nav-link {
+    -fx-background-radius: 24;
+    -fx-padding: 9 18 9 18;
+    -fx-font-size: 14px;
+    -fx-text-fill: rgba(255, 255, 255, 0.78);
+}
+
+.nav-link:hover {
+    -fx-background-color: rgba(255, 255, 255, 0.14);
+    -fx-background-radius: 24;
+    -fx-text-fill: white;
+}
+
+.nav-link:selected,
+.nav-link:selected:hover {
+    -fx-background-color: white;
+    -fx-background-radius: 24;
+    -fx-text-fill: #3730a3;
+    -fx-underline: false;
+    -fx-font-weight: bold;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.25), 10, 0, 0, 3);
+}
+
+.logo-small {
+    -fx-background-color: linear-gradient(to bottom right, #818cf8, #6d28d9);
+    -fx-background-radius: 12;
+}
+
+.topbar-brand {
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+}
+
+.topbar .user-menu {
+    -fx-background-color: rgba(255, 255, 255, 0.10);
+    -fx-border-color: rgba(255, 255, 255, 0.28);
+    -fx-padding: 5 16 5 6;
+    -fx-graphic-text-gap: 10;
+}
+
+.topbar .user-menu:hover,
+.topbar .user-menu:showing {
+    -fx-background-color: rgba(255, 255, 255, 0.22);
+}
+
+.topbar-avatar {
+    -fx-background-color: linear-gradient(to bottom right, #f472b6, #8b5cf6);
+    -fx-background-radius: 20;
+    -fx-min-width: 32;
+    -fx-min-height: 32;
+    -fx-pref-width: 32;
+    -fx-pref-height: 32;
+}
+
+.topbar-avatar .label {
+    -fx-text-fill: white;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+}
+
+.content {
+    -fx-background-color: linear-gradient(to bottom, #f7f8fe, #eceffa);
+}
+
+.card,
+.panel,
+.stat-card {
+    -fx-background-radius: 20;
+    -fx-border-radius: 20;
+    -fx-border-color: rgba(148, 163, 184, 0.22);
+    -fx-effect: dropshadow(gaussian, rgba(49, 46, 129, 0.10), 24, 0, 0, 8);
+}
+
+.section-title {
+    -fx-font-size: 26px;
+    -fx-font-weight: bold;
+}
+
+.button {
+    -fx-background-radius: 12;
+    -fx-border-radius: 12;
+}
+
+.btn-primary,
+.button:default,
+.primary {
+    -fx-background-color: linear-gradient(to bottom right, #6366f1, #4f46e5);
+    -fx-effect: dropshadow(gaussian, rgba(79, 70, 229, 0.35), 12, 0, 0, 4);
+}
+
+.text-field,
+.password-field,
+.text-area,
+.combo-box-base {
+    -fx-background-radius: 12;
+    -fx-border-radius: 12;
+}
+
+.table-view {
+    -fx-background-radius: 20;
+    -fx-border-radius: 20;
+    -fx-border-color: rgba(148, 163, 184, 0.22);
+    -fx-fixed-cell-size: 52;
+    -fx-effect: dropshadow(gaussian, rgba(49, 46, 129, 0.08), 22, 0, 0, 6);
+}
+
+.table-view .column-header-background {
+    -fx-background-radius: 20 20 0 0;
+    -fx-background-color: linear-gradient(to bottom, #f5f6ff, #eef0fb);
+}
+
+.table-row-cell:hover {
+    -fx-background-color: #f5f6ff;
+}
+
+.table-row-cell:selected,
+.table-row-cell:selected:hover {
+    -fx-background-color: #e4e7ff;
+}
+
+.badge,
+.badge-success,
+.badge-danger,
+.badge-warning,
+.badge-info,
+.badge-neutral {
+    -fx-background-radius: 30;
+}
+
+.root.dark .topbar {
+    -fx-background-color: linear-gradient(to right, rgba(8, 8, 22, 0.85), rgba(28, 22, 66, 0.80));
+}
+
+.root.dark .content {
+    -fx-background-color: linear-gradient(to bottom, #0b1120, #0f172a);
+}
+
+.root.dark .table-view .column-header-background {
+    -fx-background-color: #111a2e;
+}
+
+.root.dark .table-row-cell:hover {
+    -fx-background-color: #162036;
+}
+
+.root.dark .table-row-cell:selected,
+.root.dark .table-row-cell:selected:hover {
+    -fx-background-color: #1e2a52;
+}
+
+.root.dark .card,
+.root.dark .panel,
+.root.dark .stat-card {
+    -fx-border-color: rgba(148, 163, 184, 0.14);
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.45), 24, 0, 0, 8);
+}
