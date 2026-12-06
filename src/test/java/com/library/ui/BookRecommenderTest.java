@@ -42,4 +42,14 @@ class BookRecommenderTest {
 
         assertThat(BookRecommender.pick(books, List.of("şiir"), 1, new Random(6))).hasSize(1);
     }
+
+    @Test
+    void searchFindsByTitleOrAuthorWithTitlePrefixFirst() {
+        List<BookRecommender.Candidate> result = BookRecommender.search(BOOKS, "ce", 5);
+
+        assertThat(result).extracting(BookRecommender.Candidate::title).containsExactly("Suç ve Ceza");
+        assertThat(BookRecommender.search(BOOKS, "ASİMOV", 5)).extracting(BookRecommender.Candidate::title)
+                .containsExactly("Vakıf");
+        assertThat(BookRecommender.search(BOOKS, " ", 5)).isEmpty();
+    }
 }

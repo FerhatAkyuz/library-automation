@@ -199,8 +199,41 @@ final class ChatBotView extends StackPane {
                 addBubble("Kitapları getirirken bir sorun oluştu: " + UiErrors.messageFor(error), false);
                 showOptions(reply.options());
             });
+            case STATS -> AsyncTasks.run(() -> context.dashboardService().getStats(), stats -> {
+                addBubble("Güncel durum:\n"
+                        + "• " + stats.books() + " kitap, " + stats.copies() + " nüsha (" + stats.availableCopies() + " rafta)\n"
+                        + "• " + stats.members() + " üye\n"
+                        + "• " + stats.activeLoans() + " aktif ödünç, " + stats.overdueLoans() + " gecikmiş", false);
+                showOptions(reply.options());
+            }, error -> {
+                addBubble("Bu bilgiyi getiremedim: " + UiErrors.messageFor(error), false);
+                showOptions(reply.options());
+            });
+            case SEARCH -> AsyncTasks.run(() -> searchBooks(reply.keywords().get(0)), books -> {
+                addBubble(describeSearch(books), false);
+                showOptions(reply.options());
+            }, error -> {
+                addBubble("Arama yapılamadı: " + UiErrors.messageFor(error), false);
+                showOptions(reply.options());
+            });
             default -> showOptions(reply.options());
         }
+    }
+
+    private List<BookRecommender.Candidate> searchBooks(String term) {
+        List<BookRecommender.Candidate> all = context.bookService().listAll().stream()
+                .map(ChatBotView::toCandidate)
+                .toList();
+        return BookRecommender.search(all, term, SUGGESTIONS + 2);
+    }
+
+    private static String describeSearch(List<BookRecommender.Candidate> books) {
+        if (books.isEmpty()) {
+            return "Katalogda eşleşen kitap bulamadım. Yazımı değiştirip tekrar deneyebilirsiniz.";
+        }
+        return "Katalogda şunları buldum:\n" + books.stream()
+                .map(book -> "• " + book.title() + " — " + book.authors())
+                .collect(Collectors.joining("\n"));
     }
 
     private List<BookRecommender.Candidate> findBooks(List<String> keywords) {

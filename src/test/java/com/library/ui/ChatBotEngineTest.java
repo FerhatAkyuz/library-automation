@@ -66,4 +66,21 @@ class ChatBotEngineTest {
         assertThat(engine.select("???").options()).hasSize(4);
         assertThat(engine.select(null).options()).hasSize(4);
     }
+
+    @Test
+    void statsQuestionsRequestLiveNumbers() {
+        assertThat(engine.ask("Kaç kitap var?").action()).isEqualTo(ChatBotEngine.Action.STATS);
+        assertThat(engine.ask("kaç gecikmiş iade var").action()).isEqualTo(ChatBotEngine.Action.STATS);
+        assertThat(engine.ask("istatistikleri göster").action()).isEqualTo(ChatBotEngine.Action.STATS);
+    }
+
+    @Test
+    void searchQuestionsExtractTheTerm() {
+        assertThat(engine.ask("Suç ve Ceza var mı?").keywords()).containsExactly("suç ve ceza");
+        assertThat(engine.ask("Sefiller kitabı var mı").keywords()).containsExactly("sefiller");
+        assertThat(engine.ask("ara tolstoy").keywords()).containsExactly("tolstoy");
+        assertThat(engine.ask("dostoyevski ara").action()).isEqualTo(ChatBotEngine.Action.SEARCH);
+        assertThat(ChatBotEngine.searchTerm("merhaba nasılsın")).isNull();
+        assertThat(ChatBotEngine.searchTerm("x var mı")).isNull();
+    }
 }

@@ -17,7 +17,11 @@ final class ChatBotEngine {
         /** {@link Reply#keywords()} ile eşleşen kitaplar bulunup gösterilir. */
         RECOMMEND,
         /** Katalog ekranı açılır. */
-        OPEN_CATALOG
+        OPEN_CATALOG,
+        /** Güncel kütüphane sayıları (kitap, üye, ödünç, gecikme) getirilip yazılır. */
+        STATS,
+        /** {@link Reply#keywords()} içindeki ilk metin katalogda başlık/yazarda aranır. */
+        SEARCH
     }
 
     /** Tıklanabilir seçenek: görünen metin ve gidilecek konu kimliği. */
@@ -151,6 +155,11 @@ final class ChatBotEngine {
         if (hasAny(t, "teşekkür", "sağ ol", "sagol")) {
             return info(List.of("Rica ederim! Başka bir konuda yardımcı olabilir miyim?"), "menu");
         }
+        if (hasAny(t, "kaç kitap", "kaç üye", "kaç nüsha", "kaç ödünç", "kaç iade", "kaç gecik", "gecikmiş kaç",
+                "kaç tane", "istatistik", "özet", "durum nedir")) {
+            return new Reply(List.of("Güncel durumu getiriyorum…"),
+                    List.of(new Option("Kataloğu aç", "act.catalog"), MENU), Action.STATS, List.of());
+        }
         if (hasAny(t, "bilim kurgu", "scifi", "uzay")) {
             return select("rec.scifi");
         }
@@ -177,6 +186,11 @@ final class ChatBotEngine {
         }
         if (hasAny(t, "türk edebiyat")) {
             return select("rec.turkish");
+        }
+        String term = searchTerm(t);
+        if (term != null) {
+            return new Reply(List.of("\"" + term + "\" için katalogda arıyorum…"),
+                    List.of(new Option("Kataloğu aç", "act.catalog"), MENU), Action.SEARCH, List.of(term));
         }
         if (hasAny(t, "öner", "oku", "tavsiye")) {
             return select("rec");
@@ -215,6 +229,36 @@ final class ChatBotEngine {
             return select("app");
         }
         return mainMenu("Bunu tam anlayamadım. Aşağıdaki konulardan birini seçebilir veya farklı sözcüklerle yazabilirsiniz.");
+    }
+
+    /**
+     * "X kitabı var mı", "X var mı", "ara X", "bul X" veya "X ara" biçimli cümlelerden aranan metni çıkarır.
+     *
+     * @param text küçük harfe çevrilmiş cümle
+     * @return aranan metin; cümle bir arama değilse {@code null}
+     */
+    static String searchTerm(String text) {
+        String t = text.strip().replaceAll("[?!.]+$", "").strip();
+        java.util.regex.Matcher exists = java.util.regex.Pattern
+                .compile("^(.+?)\\s+(?:kitab[ıi]\\s+|romanı\\s+|eseri\\s+)?var\\s*m[ıi]$").matcher(t);
+        if (exists.matches()) {
+            return clean(exists.group(1));
+        }
+        java.util.regex.Matcher prefix = java.util.regex.Pattern
+                .compile("^(?:ara|bul|arıyorum|aratır mısın)\\s+(.+)$").matcher(t);
+        if (prefix.matches()) {
+            return clean(prefix.group(1));
+        }
+        java.util.regex.Matcher suffix = java.util.regex.Pattern.compile("^(.+?)\\s+(?:ara|bul)$").matcher(t);
+        if (suffix.matches()) {
+            return clean(suffix.group(1));
+        }
+        return null;
+    }
+
+    private static String clean(String raw) {
+        String term = raw.replaceAll("\\s+(kitabını|kitabı|kitap|romanını|romanı)$", "").strip();
+        return term.isEmpty() || term.length() < 2 ? null : term;
     }
 
     private static boolean hasAny(String text, String... needles) {
