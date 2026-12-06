@@ -68,3 +68,17 @@ Birim testleri Mockito ile (`*Test`, Surefire); entegrasyon testleri Testcontain
 - İki yöneticinin aynı anda birbirini pasifleştirmesi gibi nadir yarış durumları kilitlenmez.
 - MEMBER rolü için "kendi kayıtlarım" okuma yolu yok; üye portalıyla gelecek.
 - Oturum tek kullanıcılıdır (masaüstü uygulaması varsayımı).
+
+## Saf (JavaFX'siz) arayüz mantığı
+
+Birim testle doğrudan sınanabilmesi için arayüz mantığı JavaFX'ten ayrı sınıflarda tutulur:
+`BookSearch`, `CategoryFilter`, `CategoryDistribution`, `FineCalculator`, `DueSoon`,
+`MonthlyLoanCounts`, `CommandPaletteModel`, `ChatBotEngine`, `BookRecommender`, `TurkishCollation`,
+`Initials`. Görünüm sınıfları (`ChatBotView`, `CommandPalette`, `*Controller`) yalnızca bu
+mantığı çağırır ve ekrana yazar. `Control` alt sınıfları (ör. `BadgeCell`) araç takımı olmadan
+yüklenemediği için eşleme mantığı `BadgeStyles` içinde tutulur.
+
+## Yüzen bileşenler
+
+Ana pencerenin kökü bir `StackPane`'dir: içerik, üst menü, sohbet asistanı (`ChatBotView`) ve komut
+paleti (`CommandPalette`) aynı kökte üst üste durur; toast bildirimleri de aynı köke eklenir.
