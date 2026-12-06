@@ -1477,3 +1477,61 @@
     -fx-background-color: #422006;
     -fx-text-fill: #fbbf24;
 }
+
+/* ---------- Komut paleti (Ctrl+K) ---------- */
+.palette-backdrop {
+    -fx-background-color: rgba(15, 12, 41, 0.45);
+}
+
+.palette-card {
+    -fx-background-color: -surface;
+    -fx-background-radius: 22;
+    -fx-border-color: rgba(148, 163, 184, 0.30);
+    -fx-border-radius: 22;
+    -fx-padding: 16;
+    -fx-effect: dropshadow(gaussian, rgba(15, 12, 41, 0.45), 40, 0, 0, 16);
+}
+
+.palette-input {
+    -fx-font-size: 17px;
+    -fx-background-radius: 14;
+    -fx-border-radius: 14;
+    -fx-padding: 12 16 12 16;
+}
+
+.palette-list,
+.palette-list .list-cell {
+    -fx-background-color: transparent;
+}
+
+.palette-list {
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+}
+
+.palette-list .list-cell {
+    -fx-padding: 8 14 8 14;
+    -fx-background-radius: 12;
+    -fx-cell-size: 52;
+}
+
+.palette-list .list-cell:filled:selected,
+.palette-list .list-cell:filled:hover {
+    -fx-background-color: #e4e7ff;
+}
+
+.palette-title {
+    -fx-font-size: 14.5px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -text;
+}
+
+.palette-subtitle {
+    -fx-font-size: 12px;
+    -fx-text-fill: -text-muted;
+}
+
+.root.dark .palette-list .list-cell:filled:selected,
+.root.dark .palette-list .list-cell:filled:hover {
+    -fx-background-color: #1e2a52;
+}
