@@ -26,7 +26,8 @@ import java.util.Objects;
 public final class ReportsController {
 
     private static final int MONTHS = 6;
-    private static final int TOP_MEMBERS = 8;
+    private static final int TOP_MEMBERS = 6;
+    private static final int TOP_BOOKS = 6;
 
     private final AppContext context;
 
@@ -34,6 +35,8 @@ public final class ReportsController {
     private BarChart<String, Number> monthlyChart;
     @FXML
     private VBox topMembersBox;
+    @FXML
+    private VBox topBooksBox;
     @FXML
     private Label messageLabel;
     @FXML
@@ -69,7 +72,17 @@ public final class ReportsController {
         List<MonthlyLoanCounts.Entry> months = MonthlyLoanCounts.lastMonths(dates, MONTHS, LocalDate.now());
         List<MonthlyLoanCounts.Ranked> top = MonthlyLoanCounts.top(loans,
                 loan -> names.get(loan.getMemberId()), TOP_MEMBERS);
-        return new Report(months, top);
+        Map<Long, String> titleByCopy = new HashMap<>();
+        Map<Long, String> titleByBook = new HashMap<>();
+        for (Loan loan : loans) {
+            titleByCopy.computeIfAbsent(loan.getCopyId(), copyId -> {
+                Long bookId = context.bookCopyService().getById(copyId).getBookId();
+                return titleByBook.computeIfAbsent(bookId, id -> context.bookService().getById(id).getTitle());
+            });
+        }
+        List<MonthlyLoanCounts.Ranked> topBooks = MonthlyLoanCounts.top(loans,
+                loan -> titleByCopy.get(loan.getCopyId()), TOP_BOOKS);
+        return new Report(months, top, topBooks);
     }
 
     private void render(Report report) {
@@ -84,19 +97,26 @@ public final class ReportsController {
         }
         monthlyChart.getData().setAll(List.of(series));
 
-        topMembersBox.getChildren().clear();
-        if (report.top().isEmpty()) {
-            topMembersBox.getChildren().add(new Label("Henüz ödünç kaydı yok."));
+        fillRanking(topMembersBox, report.top());
+        fillRanking(topBooksBox, report.topBooks());
+    }
+
+    /** Sıralı listeyi "1.  Ad  —  N ödünç" satırları olarak yazar; boşsa bilgi satırı gösterir. */
+    private static void fillRanking(VBox box, List<MonthlyLoanCounts.Ranked> ranking) {
+        box.getChildren().clear();
+        if (ranking.isEmpty()) {
+            box.getChildren().add(new Label("Henüz ödünç kaydı yok."));
             return;
         }
         int rank = 1;
-        for (MonthlyLoanCounts.Ranked ranked : report.top()) {
+        for (MonthlyLoanCounts.Ranked ranked : ranking) {
             Label label = new Label(rank++ + ".  " + ranked.key() + "  —  " + ranked.count() + " ödünç");
             label.setWrapText(true);
-            topMembersBox.getChildren().add(label);
+            box.getChildren().add(label);
         }
     }
 
-    private record Report(List<MonthlyLoanCounts.Entry> months, List<MonthlyLoanCounts.Ranked> top) {
+    private record Report(List<MonthlyLoanCounts.Entry> months, List<MonthlyLoanCounts.Ranked> top,
+                          List<MonthlyLoanCounts.Ranked> topBooks) {
     }
 }
