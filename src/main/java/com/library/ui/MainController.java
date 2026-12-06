@@ -31,6 +31,7 @@ public final class MainController {
     private static final double NAV_OFFSET = 100;
 
     private Runnable currentView = () -> { };
+    private CommandPalette palette;
     private IdleMonitor idleMonitor;
 
     @FXML
@@ -90,6 +91,7 @@ public final class MainController {
         show("Ana Sayfa", "/fxml/dashboard.fxml");
         ((javafx.scene.layout.StackPane) contentHost.getParent()).getChildren()
                 .add(new ChatBotView(context, navigator::openCatalog));
+        setUpPalette(user.isStaff(), user.role() == Role.ADMIN);
         contentHost.sceneProperty().addListener((observable, previous, scene) -> {
             if (scene != null) {
                 registerShortcuts(scene);
@@ -111,6 +113,15 @@ public final class MainController {
                     Dialogs.info("Uzun süre işlem yapılmadığı için oturumunuz güvenlik amacıyla kapatıldı."));
         });
         scene.getAccelerators().put(new KeyCodeCombination(KeyCode.F5), () -> currentView.run());
+        scene.getAccelerators().put(new KeyCodeCombination(KeyCode.K, KeyCombination.CONTROL_DOWN), () -> {
+            if (palette != null) {
+                if (palette.isOpen()) {
+                    palette.close();
+                } else {
+                    palette.open();
+                }
+            }
+        });
         scene.getAccelerators().put(new KeyCodeCombination(KeyCode.F, KeyCombination.CONTROL_DOWN), () -> {
             Node search = contentHost.lookup("#searchField");
             if (search != null) {
@@ -143,6 +154,33 @@ public final class MainController {
         show("Ödünç / İade", "/fxml/loans.fxml");
     }
 
+    /** Ctrl+K komut paletini kurar: ekran geçişleri, tema ve çıkış komutları. */
+    private void setUpPalette(boolean staff, boolean admin) {
+        palette = new CommandPalette(context);
+        palette.addCommand("nav:dashboard", "Ana Sayfa", "Ekrana git", () -> goTo(dashboardNav, this::onShowDashboard));
+        palette.addCommand("nav:catalog", "Katalog", "Ekrana git", () -> goTo(catalogNav, this::onShowCatalog));
+        if (staff) {
+            palette.addCommand("nav:loans", "Ödünç / İade", "Ekrana git", () -> goTo(loansNav, this::onShowLoans));
+            palette.addCommand("nav:members", "Üyeler", "Ekrana git", () -> goTo(membersNav, this::onShowMembers));
+            palette.addCommand("nav:reports", "Raporlar", "Ekrana git", () -> goTo(reportsNav, this::onShowReports));
+        }
+        if (admin) {
+            palette.addCommand("nav:users", "Kullanıcılar", "Ekrana git", () -> goTo(usersNav, this::onShowUsers));
+        }
+        palette.addCommand("theme", "Koyu temayı aç / kapat", "Görünüm", () -> {
+            darkThemeItem.setSelected(!darkThemeItem.isSelected());
+            onToggleTheme();
+        });
+        palette.addCommand("password", "Şifremi değiştir", "Hesap", this::onChangePassword);
+        palette.addCommand("logout", "Çıkış yap", "Hesap", this::onLogout);
+        ((javafx.scene.layout.StackPane) contentHost.getParent()).getChildren().add(palette);
+    }
+
+    private void goTo(ToggleButton button, Runnable action) {
+        button.setSelected(true);
+        action.run();
+    }
+
     @FXML
     private void onShowReports() {
         show("Raporlar", "/fxml/reports.fxml");
@@ -171,6 +209,7 @@ public final class MainController {
 
                 Klavye kısayolları
                 Ctrl+1 … Ctrl+6   Ekranlar arasında geçiş
+                Ctrl+K            Komut paleti (ekran, kitap ara)
                 Ctrl+F            Aramaya odaklan
                 F5                Ekranı yenile
 
