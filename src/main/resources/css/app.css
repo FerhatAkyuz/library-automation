@@ -1463,3 +1463,17 @@
 .root.dark .chat-chip:hover {
     -fx-background-color: #1e1b4b;
 }
+
+.due-soon-days {
+    -fx-background-color: #fef3c7;
+    -fx-background-radius: 30;
+    -fx-text-fill: #b45309;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-padding: 4 12 4 12;
+}
+
+.root.dark .due-soon-days {
+    -fx-background-color: #422006;
+    -fx-text-fill: #fbbf24;
+}
