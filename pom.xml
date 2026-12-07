@@ -27,10 +27,10 @@
         <launcher.class>com.library.Launcher</launcher.class>
 
         <!-- ===== Bağımlılık sürümleri (tek yerden yönetilir) ===== -->
-        <javafx.version>21.0.5</javafx.version>
+        <javafx.version>21.0.13.1</javafx.version>
         <postgresql.version>42.7.4</postgresql.version>
         <hikaricp.version>7.1.0</hikaricp.version>
-        <flyway.version>10.20.1</flyway.version>
+        <flyway.version>13.13.0</flyway.version>
         <slf4j.version>2.0.16</slf4j.version>
         <logback.version>1.6.8</logback.version>
         <bcrypt.version>0.10.2</bcrypt.version>
