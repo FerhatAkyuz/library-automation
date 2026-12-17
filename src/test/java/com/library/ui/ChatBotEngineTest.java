@@ -83,4 +83,14 @@ class ChatBotEngineTest {
         assertThat(ChatBotEngine.searchTerm("merhaba nasılsın")).isNull();
         assertThat(ChatBotEngine.searchTerm("x var mı")).isNull();
     }
+
+    @Test
+    void managementReportAndPaletteTopicsAreReachable() {
+        assertThat(engine.ask("yeni kitap nasıl eklerim").messages().get(0)).contains("Yeni Kitap");
+        assertThat(engine.ask("üye ekle").messages().get(0)).contains("Katalog ekranında");
+        assertThat(engine.ask("CSV nasıl alırım").messages().get(0)).contains("Raporlar ekranı");
+        assertThat(engine.ask("komut paleti nedir").messages().get(0)).contains("Ctrl+K");
+        assertThat(engine.select("app").options()).extracting(ChatBotEngine.Option::target)
+                .contains("app.palette", "app.manage", "app.reports");
+    }
 }

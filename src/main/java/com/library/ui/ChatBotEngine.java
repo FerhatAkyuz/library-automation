@@ -58,6 +58,9 @@ final class ChatBotEngine {
                     new Option("Ekranlar ve roller", "app.screens"),
                     new Option("Kısayollar", "app.shortcuts"),
                     new Option("Arama ve filtreler", "app.search"),
+                    new Option("Komut paleti", "app.palette"),
+                    new Option("Kitap ve üye yönetimi", "app.manage"),
+                    new Option("Raporlar ve CSV", "app.reports"),
                     new Option("Tema ve oturum", "app.theme"));
             case "app.screens" -> info(List.of(
                     "Üstteki menüden gezersiniz: Ana Sayfa, Katalog, Ödünç / İade, Üyeler, Raporlar, Kullanıcılar.",
@@ -73,6 +76,18 @@ final class ChatBotEngine {
             case "app.theme" -> info(List.of(
                     "Sağ üstteki adınıza tıklayıp \"Koyu tema\"yı açabilirsiniz; seçiminiz hatırlanır.",
                     "15 dakika işlem yapmazsanız güvenliğiniz için oturum kapanır. Üst üste 5 hatalı şifre girişinde giriş 5 dakika kilitlenir."),
+                    "app");
+
+            case "app.palette" -> info(List.of(
+                    "Ctrl+K ile komut paleti açılır. Bir ekranın adını yazıp Enter'a basarak oraya geçebilir, kitap adı ya da yazar yazarak kitabın ayrıntı penceresini açabilirsiniz. Esc kapatır."),
+                    "app");
+            case "app.manage" -> info(List.of(
+                    "Katalog ekranında (personel) \"Yeni Kitap\", \"Düzenle\", \"Nüsha Ekle\" ve \"Sil\" düğmeleri bulunur; yeni bir kitaba nüsha eklemeden ödünç verilemez.",
+                    "Üyeler ekranında \"+ Yeni Üye\", \"Düzenle\", \"Pasifleştir\" ve üyenin geçmişini gösteren \"Ödünç Geçmişi\" vardır."),
+                    "app");
+            case "app.reports" -> info(List.of(
+                    "Raporlar ekranı son 6 ayın ödünç grafiğini, en aktif üyeleri ve en çok ödünç alınan kitapları gösterir (Ctrl+6, personel).",
+                    "Katalog, Ödünç / İade ve Üyeler ekranlarındaki CSV düğmesi listeyi Excel'de açılabilir bir dosyaya kaydeder."),
                     "app");
 
             case "loans" -> menu("İade ve ödünç işlemlerinde hangi konuda yardım istersiniz?",
@@ -215,6 +230,15 @@ final class ChatBotEngine {
         }
         if (hasAny(t, "rol", "yetki")) {
             return select("account.roles");
+        }
+        if (hasAny(t, "palet", "ctrl+k", "ctrl k")) {
+            return select("app.palette");
+        }
+        if (hasAny(t, "yeni kitap", "kitap ekle", "nüsha ekle", "yeni üye", "üye ekle", "kitap sil", "pasifleştir")) {
+            return select("app.manage");
+        }
+        if (hasAny(t, "rapor", "csv", "excel", "dışa aktar")) {
+            return select("app.reports");
         }
         if (hasAny(t, "kısayol", "kisayol")) {
             return select("app.shortcuts");
