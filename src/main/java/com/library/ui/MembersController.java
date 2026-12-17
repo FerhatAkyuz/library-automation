@@ -70,6 +70,7 @@ public final class MembersController {
         statusColumn.setCellValueFactory(cell -> new ReadOnlyStringWrapper(cell.getValue().statusText()));
         statusColumn.setCellFactory(column -> new BadgeCell<>());
         dateColumn.setCellValueFactory(cell -> new ReadOnlyStringWrapper(cell.getValue().registeredAt()));
+        dateColumn.setComparator(ColumnComparators.date());
 
         historyButton.disableProperty().bind(table.getSelectionModel().selectedItemProperty().isNull());
         editButton.disableProperty().bind(table.getSelectionModel().selectedItemProperty().isNull());

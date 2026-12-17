@@ -53,7 +53,9 @@ public final class UsersController {
     @FXML
     private void initialize() {
         usernameColumn.setCellValueFactory(cell -> new ReadOnlyStringWrapper(cell.getValue().username()));
+        usernameColumn.setComparator(ColumnComparators.text());
         fullNameColumn.setCellValueFactory(cell -> new ReadOnlyStringWrapper(cell.getValue().fullName()));
+        fullNameColumn.setComparator(ColumnComparators.text());
         roleColumn.setCellValueFactory(cell -> new ReadOnlyStringWrapper(cell.getValue().roleText()));
         statusColumn.setCellValueFactory(cell -> new ReadOnlyStringWrapper(cell.getValue().statusText()));
         statusColumn.setCellFactory(column -> new BadgeCell<>());

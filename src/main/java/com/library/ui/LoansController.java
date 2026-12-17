@@ -95,17 +95,24 @@ public final class LoansController {
     @FXML
     private void initialize() {
         memberColumn.setCellValueFactory(cell -> new ReadOnlyStringWrapper(cell.getValue().member()));
+        memberColumn.setComparator(ColumnComparators.text());
         bookColumn.setCellValueFactory(cell -> new ReadOnlyStringWrapper(cell.getValue().book()));
+        bookColumn.setComparator(ColumnComparators.text());
         barcodeColumn.setCellValueFactory(cell -> new ReadOnlyStringWrapper(cell.getValue().barcode()));
         loanDateColumn.setCellValueFactory(cell -> new ReadOnlyStringWrapper(cell.getValue().loanDate()));
+        loanDateColumn.setComparator(ColumnComparators.date());
         dueDateColumn.setCellValueFactory(cell -> new ReadOnlyStringWrapper(cell.getValue().dueDate()));
+        dueDateColumn.setComparator(ColumnComparators.date());
         returnDateColumn.setCellValueFactory(cell -> new ReadOnlyStringWrapper(cell.getValue().returnDate()));
+        returnDateColumn.setComparator(ColumnComparators.date());
         renewColumn.setCellValueFactory(cell -> new ReadOnlyStringWrapper(String.valueOf(cell.getValue().renewCount())));
+        renewColumn.setComparator(ColumnComparators.number());
         statusColumn.setCellValueFactory(cell -> new ReadOnlyStringWrapper(cell.getValue().statusText()));
         statusColumn.setCellFactory(column -> new BadgeCell<>());
         fineColumn.setCellValueFactory(cell -> new ReadOnlyStringWrapper(FineCalculator.format(
                 FineCalculator.fine(cell.getValue().dueDateValue(), LocalDate.now(), cell.getValue().returned(),
                         FineCalculator.DAILY_RATE))));
+        fineColumn.setComparator(ColumnComparators.money());
 
         dueDatePicker.setValue(LocalDate.now().plusDays(DEFAULT_LOAN_DAYS));
         filterBox.getItems().addAll(LoanFilter.values());
