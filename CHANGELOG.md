@@ -2,6 +2,15 @@
 
 Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) esasına göredir.
 
+## [Yayınlanmamış]
+
+### Eklendi
+- Veritabanı denetim izi (V2 migrasyonu): ödünç, kitap ve üye değişiklikleri tetikleyicilerle `audit_logs`'a yazılır; toplu örnek veri günlüğü şişirmez.
+- Ek indeksler: `loans(copy_id)`, `loans(loan_date)`, `audit_logs(created_at)`.
+- Tablo sütunlarında doğru sıralama (tarih, tutar, sayı, Türkçe metin).
+- Asistan: komut paleti, kitap/üye yönetimi ve rapor/CSV konuları.
+- `docs/user-guide.md` kullanım kılavuzu, `.gitattributes`.
+
 ## [0.8.0]
 
 ### Eklendi

@@ -22,6 +22,9 @@ Java 21 ile yazılmış, katmanlı ve test odaklı bir kütüphane otomasyonu. N
 - Ana sayfa: istatistik kartları, kategori dağılımı, geciken iadeler
 - Koyu tema, pencere boyutunu hatırlama, klavye kısayolları (Ctrl+1..6, Ctrl+K komut paleti, Ctrl+F, F5)
 - 15 dakika hareketsizlikte otomatik oturum kapatma
+- Veritabanı tetikleyicileriyle otomatik denetim kaydı (ödünç, kitap ve üye değişiklikleri `audit_logs` tablosunda)
+
+Ayrıntılı kullanım için [Kullanım Kılavuzu](docs/user-guide.md).
 
 ## Hızlı başlangıç (Windows)
 

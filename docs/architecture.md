@@ -82,3 +82,13 @@ yüklenemediği için eşleme mantığı `BadgeStyles` içinde tutulur.
 
 Ana pencerenin kökü bir `StackPane`'dir: içerik, üst menü, sohbet asistanı (`ChatBotView`) ve komut
 paleti (`CommandPalette`) aynı kökte üst üste durur; toast bildirimleri de aynı köke eklenir.
+
+## Denetim izi
+
+`V2__audit_trail_and_indexes.sql` ödünç, kitap ve üye tablolarına `AFTER` tetikleyicileri ekler;
+değişiklikler `audit_logs` tablosuna düşer. Kayıt uygulama kodundan bağımsız, veritabanı
+seviyesinde tutulur: hangi yoldan değişirse değişsin atlanmaz. Ödünç kayıtlarında `user_id`
+işlemi yapan personeldir. Toplu veri yüklemesi (`DemoDataSeeder`) oturumda
+`SET LOCAL library.audit = 'off'` vererek günlüğü susturur. Davranış `AuditTrailIT` ile gerçek
+PostgreSQL üzerinde sınanır.
+
