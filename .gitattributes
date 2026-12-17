@@ -1,0 +1,10 @@
+# Satır sonlarını depoda LF'e normalize eder; Windows'ta "LF will be replaced by CRLF" uyarılarını azaltır.
+* text=auto eol=lf
+*.ps1 text eol=crlf
+*.bat text eol=crlf
+
+# İkili dosyalar
+*.jpg binary
+*.jpeg binary
+*.png binary
+*.ico binary
