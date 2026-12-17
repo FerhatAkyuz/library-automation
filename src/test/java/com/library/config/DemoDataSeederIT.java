@@ -67,6 +67,9 @@ class DemoDataSeederIT {
         assertThat(count("SELECT count(*) FROM book_copies WHERE status = 'LOANED'"))
                 .isEqualTo(count("SELECT count(*) FROM loans WHERE return_date IS NULL"));
 
+        assertThat(count("SELECT count(*) FROM audit_logs"))
+                .as("toplu örnek veri denetim günlüğüne yazılmamalı").isZero();
+
         long books = count("SELECT count(*) FROM books");
         assertThat(DemoDataSeeder.seed(pool.getDataSource())).isFalse();
         assertThat(count("SELECT count(*) FROM books")).isEqualTo(books);

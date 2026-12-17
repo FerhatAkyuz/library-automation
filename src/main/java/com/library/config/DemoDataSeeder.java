@@ -81,6 +81,8 @@ public final class DemoDataSeeder {
                     connection.rollback();
                     return false;
                 }
+                // Toplu örnek veri denetim günlüğünü şişirmesin (V2 tetikleyicileri bu ayarı okur).
+                statement.execute("SET LOCAL library.audit = 'off'");
                 statement.execute(script);
                 connection.commit();
                 LOG.info("{} yüklendi.", label);
